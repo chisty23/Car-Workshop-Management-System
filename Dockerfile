@@ -19,15 +19,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY requirements.txt /app/
 RUN pip install --upgrade pip && pip install --no-cache-dir -r requirements.txt
 
-# Copy project
+# Copy project files
 COPY . /app/
 
-# Collect static files & run migrations
+# Collect static assets into staticfiles
 WORKDIR /app/car_workshop
 RUN python manage.py collectstatic --no-input
 
-# Expose port
+# Expose standard port
 EXPOSE 8000
 
-# Start server
-CMD ["gunicorn", "car_workshop.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]
+# Run migrations and launch Gunicorn
+CMD sh -c "python manage.py migrate --no-input && gunicorn car_workshop.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 3"
