@@ -28,3 +28,8 @@ python-docx>=1.1.0
 matplotlib>=3.8.0
 pandas>=2.2.0
 openpyxl>=3.1.0
+
+# Production Server & Static Files
+gunicorn>=21.2.0
+whitenoise>=6.6.0
+

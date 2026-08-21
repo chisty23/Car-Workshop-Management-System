@@ -65,7 +65,6 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
-
     'rest_framework',
     'accounts.apps.AccountsConfig',
     'customers',
@@ -81,6 +80,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -88,6 +88,15 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
+
+# CSRF Trusted Origins for Cloud Deployments
+_csrf = os.getenv('CSRF_TRUSTED_ORIGINS', '')
+CSRF_TRUSTED_ORIGINS = (
+    [c.strip() for c in _csrf.split(',') if c.strip()]
+    if _csrf
+    else ['https://*.onrender.com', 'https://*.railway.app', 'https://*.herokuapp.com', 'http://127.0.0.1', 'http://localhost']
+)
+
 
 ROOT_URLCONF = 'car_workshop.urls'
 

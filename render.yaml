@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: car-workshop-system
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "cd car_workshop && gunicorn car_workshop.wsgi:application --bind 0.0.0.0:$PORT"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.8
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_USE_SQLITE
+        value: "1"
+      - key: FIREBASE_AUTO_SYNC
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com,localhost,127.0.0.1"

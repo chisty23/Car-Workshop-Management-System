@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: car_workshop_app
+    ports:
+      - "8000:8000"
+    environment:
+      - DJANGO_DEBUG=False
+      - DJANGO_USE_SQLITE=1
+      - ALLOWED_HOSTS=*
+      - SECRET_KEY=django-insecure-production-deploy-key-12345
+      - FIREBASE_AUTO_SYNC=False
+    restart: always
