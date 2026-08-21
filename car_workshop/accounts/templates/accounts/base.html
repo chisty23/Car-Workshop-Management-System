@@ -1,0 +1,203 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111e">
+    <title>{% block title %}Car Workshop{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="app-body">
+
+<div class="app-shell">
+    {# ═══ FIXED TOPBAR ═══ #}
+    <nav class="app-topbar d-flex align-items-center px-3">
+        {% if user.is_authenticated %}
+        <button class="btn btn-sm btn-outline-light d-lg-none me-2 py-1 px-2" type="button" data-sidebar-toggle>
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        {% endif %}
+        <a class="d-flex align-items-center gap-2 text-decoration-none" href="{% url 'accounts:home' %}">
+            <span class="brand-mark">CW</span>
+            <span class="brand-name fw-bold text-white">Car Workshop</span>
+        </a>
+
+        <div class="ms-auto d-flex align-items-center gap-2">
+            {% if user.is_authenticated %}
+                <button class="btn btn-sm btn-outline-light d-flex align-items-center gap-2 py-1 px-2 me-1" type="button" data-bs-toggle="modal" data-bs-target="#globalSearchModal">
+                    <i class="bi bi-search"></i>
+                    <span class="d-none d-md-inline text-muted small">Search...</span>
+                    <kbd class="d-none d-md-inline-block bg-dark text-muted border border-secondary text-xs px-1 rounded">Ctrl K</kbd>
+                </button>
+                <button class="btn btn-sm btn-outline-light js-theme-toggle py-1 px-2" type="button" title="Toggle Theme">
+                    <i class="bi bi-sun"></i>
+                </button>
+                {% if user.role != 'customer' %}
+                <a class="btn btn-sm btn-outline-light d-none d-md-inline-flex align-items-center gap-1" href="{% url 'chatbot:chat' %}">
+                    <i class="bi bi-robot"></i>
+                    <span class="d-none d-xl-inline">AI Assistant</span>
+                </a>
+                {% endif %}
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-outline-light dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="avatar-badge" style="width:26px;height:26px;font-size:0.65rem;">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+                        <span class="d-none d-md-inline">{{ user.get_full_name|default:user.username }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                        <li><span class="dropdown-item-text small text-secondary"><i class="bi bi-shield-check me-1"></i>{{ user.get_role_display }}</span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'reports:project_overview_pdf' %}?print=true" target="_blank"><i class="bi bi-file-earmark-pdf me-2 text-danger"></i>Project Overview PDF</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+            {% else %}
+                <a class="btn btn-sm btn-outline-light" href="{% url 'accounts:login' %}">Login</a>
+                <a class="btn btn-sm btn-primary" href="{% url 'accounts:signup' %}">Create account</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {# ═══ BODY AREA (SIDEBAR + CONTENT) ═══ #}
+    <div class="app-body-area">
+
+        {# ─── SIDEBAR ─── #}
+        {% if user.is_authenticated %}
+        <aside class="sidebar-shell d-none d-lg-flex" data-app-sidebar>
+            {# User chip #}
+            <div class="d-flex align-items-center gap-2 px-3 py-3 border-bottom" style="border-color: var(--app-border) !important;">
+                <span class="avatar-badge">{{ user.first_name|default:user.username|slice:":1"|upper }}</span>
+                <div style="min-width:0;">
+                    <div class="fw-semibold text-truncate" style="font-size:0.85rem;">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="sidebar-muted" style="font-size:0.7rem;">{{ user.get_role_display }}</div>
+                </div>
+            </div>
+
+            {# Navigation links #}
+            <nav class="d-grid gap-1 p-2 flex-grow-1">
+                {% if user.role == 'customer' %}
+                    <div class="sidebar-section-label mt-2 mb-1">Customer Garage</div>
+                    <a class="sidebar-link" href="{% url 'accounts:customer_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+                    <a class="sidebar-link" href="{% url 'accounts:customer_vehicles' %}"><i class="bi bi-car-front"></i> My Vehicles</a>
+                    <a class="sidebar-link" href="{% url 'accounts:customer_appointments' %}"><i class="bi bi-calendar-event"></i> Appointments</a>
+                    <a class="sidebar-link" href="{% url 'accounts:customer_jobs' %}"><i class="bi bi-clipboard-data"></i> Active Repair Progress</a>
+                    <a class="sidebar-link" href="{% url 'accounts:customer_estimates' %}"><i class="bi bi-file-earmark-text"></i> Estimates</a>
+                    <a class="sidebar-link" href="{% url 'accounts:customer_invoices' %}"><i class="bi bi-receipt"></i> Invoices & Receipts</a>
+                {% elif user.role == 'mechanic' %}
+                    <div class="sidebar-section-label mt-2 mb-1">Floor Console</div>
+                    <a class="sidebar-link" href="{% url 'accounts:mechanic_dashboard' %}"><i class="bi bi-speedometer2"></i> Bay Console</a>
+                    <a class="sidebar-link" href="{% url 'jobcards:kanban' %}"><i class="bi bi-kanban"></i> Kanban Board</a>
+                    <a class="sidebar-link" href="{% url 'jobcards:dashboard' %}"><i class="bi bi-clipboard-data"></i> My Work Orders</a>
+                    <a class="sidebar-link" href="{% url 'jobcards:inspection-list' %}"><i class="bi bi-clipboard2-pulse"></i> Inspections Queue</a>
+                    <a class="sidebar-link" href="{% url 'inventory:mechanic-parts' %}"><i class="bi bi-box-seam"></i> Parts Catalog</a>
+                    <a class="sidebar-link" href="{% url 'chatbot:chat' %}"><i class="bi bi-robot"></i> AI Assistant</a>
+                {% elif user.role == 'receptionist' %}
+                    <div class="sidebar-section-label mt-2 mb-1">Reception Desk</div>
+                    <a class="sidebar-link" href="{% url 'accounts:receptionist_dashboard' %}"><i class="bi bi-headset"></i> Intake Console</a>
+                    <a class="sidebar-link" href="{% url 'customers:dashboard' %}"><i class="bi bi-people"></i> Customers</a>
+                    <a class="sidebar-link" href="{% url 'vehicles:dashboard' %}"><i class="bi bi-car-front"></i> Vehicles</a>
+                    <a class="sidebar-link" href="{% url 'appointments:dashboard' %}"><i class="bi bi-calendar-event"></i> Appointments</a>
+                    <a class="sidebar-link" href="{% url 'jobcards:dashboard' %}"><i class="bi bi-clipboard-data"></i> Job Cards</a>
+                    <a class="sidebar-link" href="{% url 'jobcards:kanban' %}"><i class="bi bi-kanban"></i> Kanban Board</a>
+                    <a class="sidebar-link" href="{% url 'billing:estimate_dashboard' %}"><i class="bi bi-file-earmark-text"></i> Estimates</a>
+                    <a class="sidebar-link" href="{% url 'reports:reminders_center' %}"><i class="bi bi-bell"></i> Service Reminders</a>
+                {% elif user.role == 'manager' %}
+                    <div class="sidebar-section-label mt-2 mb-1">Operations Hub</div>
+                    <a class="sidebar-link" href="{% url 'accounts:manager_dashboard' %}"><i class="bi bi-briefcase"></i> Operations Hub</a>
+                    <a class="sidebar-link" href="{% url 'jobcards:kanban' %}"><i class="bi bi-kanban"></i> Kanban Board</a>
+                    <a class="sidebar-link" href="{% url 'jobcards:dashboard' %}"><i class="bi bi-clipboard-data"></i> Job Cards</a>
+                    <a class="sidebar-link" href="{% url 'inventory:dashboard' %}"><i class="bi bi-box-seam"></i> Inventory Stock</a>
+                    <a class="sidebar-link" href="{% url 'billing:estimate_dashboard' %}"><i class="bi bi-file-earmark-text"></i> Estimates</a>
+                    <a class="sidebar-link" href="{% url 'billing:dashboard' %}"><i class="bi bi-receipt"></i> Billing</a>
+                    <a class="sidebar-link" href="{% url 'reports:dashboard' %}"><i class="bi bi-graph-up-arrow"></i> Reports</a>
+                    <a class="sidebar-link" href="{% url 'reports:reminders_center' %}"><i class="bi bi-bell"></i> Service Reminders</a>
+                    <a class="sidebar-link" href="{% url 'chatbot:chat' %}"><i class="bi bi-robot"></i> AI Insights</a>
+                {% else %} {# Admin #}
+                    <div class="sidebar-section-label mt-2 mb-1">Executive Control</div>
+                    <a class="sidebar-link" href="{% url 'accounts:admin_dashboard' %}"><i class="bi bi-shield-check text-warning"></i> Control Center</a>
+                    <a class="sidebar-link" href="{% url 'customers:dashboard' %}"><i class="bi bi-people"></i> Customers</a>
+                    <a class="sidebar-link" href="{% url 'vehicles:dashboard' %}"><i class="bi bi-car-front"></i> Vehicles</a>
+                    <a class="sidebar-link" href="{% url 'appointments:dashboard' %}"><i class="bi bi-calendar-event"></i> Appointments</a>
+                    <a class="sidebar-link" href="{% url 'jobcards:dashboard' %}"><i class="bi bi-clipboard-data"></i> Job Cards</a>
+                    <a class="sidebar-link" href="{% url 'jobcards:kanban' %}"><i class="bi bi-kanban"></i> Kanban Board</a>
+                    <a class="sidebar-link" href="{% url 'services:dashboard' %}"><i class="bi bi-tools"></i> Services Catalog</a>
+                    <a class="sidebar-link" href="{% url 'inventory:dashboard' %}"><i class="bi bi-box-seam"></i> Inventory</a>
+                    <a class="sidebar-link" href="{% url 'billing:dashboard' %}"><i class="bi bi-receipt"></i> Billing Ledger</a>
+                    <a class="sidebar-link" href="{% url 'reports:dashboard' %}"><i class="bi bi-graph-up-arrow"></i> Reports & Analytics</a>
+                    <a class="sidebar-link" href="{% url 'reports:reminders_center' %}"><i class="bi bi-bell"></i> Service Reminders</a>
+                    <a class="sidebar-link" href="{% url 'chatbot:chat' %}"><i class="bi bi-robot"></i> AI Engine</a>
+                {% endif %}
+            </nav>
+
+            {# Sidebar footer #}
+            <div class="px-3 py-2 border-top small sidebar-muted" style="border-color: var(--app-border) !important; font-size:0.7rem;">
+                <i class="bi bi-gear me-1"></i> Workshop v2.0
+            </div>
+        </aside>
+        {% endif %}
+
+        {# ─── MAIN CONTENT (SCROLLABLE) ─── #}
+        <main class="app-content-area">
+            <div class="{% if user.is_authenticated %}p-3 p-lg-4{% else %}container py-4 py-lg-5{% endif %}">
+                {% if messages %}
+                    <div class="mb-3">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} shadow-sm js-auto-toast mb-2" role="alert">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+    </div>{# /app-body-area #}
+</div>{# /app-shell #}
+
+<!-- Global Search Modal -->
+<div class="modal fade" id="globalSearchModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-top modal-lg mt-5">
+        <div class="modal-content shadow-lg border-0" style="border-radius: 16px;">
+            <div class="modal-header border-bottom border-secondary border-opacity-25 p-3">
+                <div class="input-group input-group-lg border-0">
+                    <span class="input-group-text bg-transparent border-0 text-muted"><i class="bi bi-search fs-5"></i></span>
+                    <input type="text" id="globalSearchInput" class="form-control bg-transparent border-0 text-white shadow-none" placeholder="Search customer, registration no, job card, invoice..." autofocus>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-3" style="max-height: 400px; overflow-y: auto;">
+                <div id="globalSearchResults" class="d-flex flex-column gap-2">
+                    <div class="text-center py-4 text-muted small"><i class="bi bi-keyboard me-2"></i>Type at least 2 characters to search across workshop records...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="helpModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title hero-title">Quick help</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-0">
+                <p class="text-secondary mb-0">Use the AI assistant for workshop questions, the reports page for operational analysis, and the global search modal (Ctrl+K) to find any record instantly.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

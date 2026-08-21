@@ -1,0 +1,19 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Logged out{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+	<div class="col-lg-6">
+		<div class="card app-card hero-panel">
+			<div class="card-body p-4 p-xl-5 text-center">
+				<span class="stat-pill mb-4 d-inline-flex align-items-center gap-2"><i class="bi bi-box-arrow-right"></i> Session ended</span>
+				<h1 class="hero-title display-6 fw-bold mb-3">You have been logged out</h1>
+				<p class="text-secondary mb-4">Sign back in to continue managing workshop operations.</p>
+				<div class="d-flex flex-wrap justify-content-center gap-3">
+					<a class="btn btn-primary btn-lg" href="{% url 'accounts:login' %}">Return to login</a>
+					<a class="btn btn-outline-light btn-lg" href="{% url 'accounts:home' %}">Open home</a>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+{% endblock %}

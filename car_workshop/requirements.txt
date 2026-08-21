@@ -1,0 +1,30 @@
+# Core Django Framework
+Django>=5.0,<7.0
+djangorestframework>=3.14.0
+djangorestframework-simplejwt>=5.3.0
+django-cors-headers>=4.3.0
+django-filter>=24.0
+django-extensions>=3.2.0
+
+# Database
+psycopg>=3.1.0; sys_platform == 'linux' or sys_platform == 'darwin'
+psycopg-binary>=3.1.0; sys_platform == 'win32'
+psycopg2-binary>=2.9.9; sys_platform == 'win32'
+
+# Environment & Utilities
+python-dotenv>=1.0.0
+python-decouple>=3.8
+requests>=2.31.0
+Pillow>=10.0.0
+pytz>=2024.1
+
+# Firebase Integration
+firebase-admin>=6.5.0
+google-cloud-firestore>=2.16.0
+
+# Document & Report Generation
+reportlab>=4.1.0
+python-docx>=1.1.0
+matplotlib>=3.8.0
+pandas>=2.2.0
+openpyxl>=3.1.0

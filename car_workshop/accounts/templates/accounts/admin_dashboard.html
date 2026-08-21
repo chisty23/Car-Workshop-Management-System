@@ -1,0 +1,116 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Admin Executive Control Center{% endblock %}
+{% block content %}
+<div class="page-fade-in">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2"><i class="bi bi-shield-check text-warning"></i> Executive Control Center</span>
+            <h1 class="hero-title h3 fw-bold mb-0">System Admin Dashboard</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-light btn-sm" href="{% url 'reports:dashboard' %}"><i class="bi bi-graph-up-arrow me-1"></i> Full Reports</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'accounts:staff_create' %}"><i class="bi bi-person-plus me-1"></i> Create Staff User</a>
+        </div>
+    </div>
+
+    <!-- Executive Metrics Grid -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card app-card p-3">
+                <div class="text-secondary small text-uppercase fw-bold">Total Revenue</div>
+                <div class="fs-3 fw-bold text-success mt-1">${{ metrics.revenue }}</div>
+                <div class="text-xs text-muted mt-1"><i class="bi bi-arrow-up-right text-success me-1"></i>Gross paid invoices</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card app-card p-3">
+                <div class="text-secondary small text-uppercase fw-bold">Estimated Profit</div>
+                <div class="fs-3 fw-bold text-teal mt-1" style="color: var(--app-accent);">${{ metrics.gross_profit }}</div>
+                <div class="text-xs text-muted mt-1"><i class="bi bi-piggy-bank me-1"></i>After labor & parts cost</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card app-card p-3">
+                <div class="text-secondary small text-uppercase fw-bold">Sales Tax Collected</div>
+                <div class="fs-3 fw-bold text-info mt-1">${{ total_tax|floatformat:2 }}</div>
+                <div class="text-xs text-muted mt-1"><i class="bi bi-percent me-1"></i>Tax ledger total</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card app-card p-3">
+                <div class="text-secondary small text-uppercase fw-bold">Staff Accounts</div>
+                <div class="fs-3 fw-bold text-warning mt-1">{{ staff_count }}</div>
+                <div class="text-xs text-muted mt-1"><i class="bi bi-people me-1"></i>Active system users</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- System Audit Log Feed -->
+        <div class="col-lg-7">
+            <div class="card app-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-journal-text me-2 text-warning"></i>System Audit Log Feed</h5>
+                        <span class="badge bg-secondary bg-opacity-25 text-muted">Latest 10 Events</span>
+                    </div>
+                    <div class="d-flex flex-column gap-2">
+                        {% for log in audit_logs %}
+                        <div class="p-3 bg-dark bg-opacity-40 rounded-3 border border-secondary border-opacity-25 text-xs">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold text-accent">{{ log.job_card.job_number }}</span>
+                                <span class="text-muted">{{ log.created_at|date:"M d, H:i" }}</span>
+                            </div>
+                            <div class="text-secondary">
+                                Changed status from <span class="badge bg-secondary text-capitalize">{{ log.old_status }}</span> to <span class="badge bg-primary text-capitalize">{{ log.new_status }}</span>
+                            </div>
+                            {% if log.note %}<div class="text-muted mt-1"><em>Note: {{ log.note }}</em></div>{% endif %}
+                            <div class="text-end text-xs text-muted mt-1">— By {{ log.changed_by.username|default:"System" }}</div>
+                        </div>
+                        {% empty %}
+                        <div class="empty-state">No status logs recorded yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Management Console -->
+        <div class="col-lg-5">
+            <div class="card app-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-person-gear me-2 text-info"></i>User Accounts & Roles</h5>
+                        <a href="{% url 'accounts:staff_create' %}" class="btn btn-outline-light btn-sm">+ Add</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle text-xs mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Role</th>
+                                    <th>Joined</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in users_list %}
+                                <tr>
+                                    <td class="fw-semibold">{{ u.username }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if u.role == 'admin' %}danger{% elif u.role == 'manager' %}warning{% elif u.role == 'mechanic' %}info{% elif u.role == 'receptionist' %}primary{% else %}secondary{% endif %}">
+                                            {{ u.get_role_display }}
+                                        </span>
+                                    </td>
+                                    <td class="text-muted">{{ u.date_joined|date:"M d, Y" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

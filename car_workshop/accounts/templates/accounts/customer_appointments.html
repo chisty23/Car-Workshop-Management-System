@@ -1,0 +1,89 @@
+{% extends 'accounts/base.html' %}
+{% block title %}My Service Appointments{% endblock %}
+
+{% block content %}
+<div class="page-fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-calendar-check text-primary"></i> Customer Bookings
+            </span>
+            <h1 class="hero-title h3 fw-bold mb-0">My Service Appointments</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-primary btn-sm" href="{{ book_url }}">
+                <i class="bi bi-calendar-plus me-1"></i> Book New Service
+            </a>
+            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:customer_vehicles' %}">
+                <i class="bi bi-car-front me-1"></i> My Garage
+            </a>
+        </div>
+    </div>
+
+    <!-- APPOINTMENT CARDS -->
+    <div class="row g-3">
+        {% for apt in appointments %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card app-card p-4 h-100 border-start border-4 border-{% if apt.status == 'confirmed' or apt.status == 'checked_in' %}success{% elif apt.status == 'scheduled' %}primary{% elif apt.status == 'completed' %}info{% else %}secondary{% endif %}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="font-mono text-accent fw-bold fs-6">{{ apt.appointment_number }}</span>
+                    <span class="badge bg-{% if apt.status == 'confirmed' %}success{% elif apt.status == 'checked_in' %}info{% elif apt.status == 'scheduled' %}primary{% elif apt.status == 'completed' %}secondary{% else %}danger{% endif %} px-3 py-1 text-capitalize">
+                        {{ apt.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="fw-bold fs-5 text-white mb-1">{{ apt.vehicle.brand }} {{ apt.vehicle.model_name }}</div>
+                <div class="text-xs text-muted mb-3 font-mono">
+                    Reg: <strong class="text-white">{{ apt.vehicle.registration_number }}</strong>
+                </div>
+
+                <div class="p-3 bg-dark bg-opacity-50 rounded-3 mb-3 text-xs border border-secondary border-opacity-25">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary"><i class="bi bi-calendar-event me-1"></i>Date:</span>
+                        <strong class="text-white font-mono">{{ apt.appointment_date }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary"><i class="bi bi-clock me-1"></i>Slot:</span>
+                        <strong class="text-white font-mono">{{ apt.appointment_time }}</strong>
+                    </div>
+                    <div class="border-top border-secondary border-opacity-25 pt-2 mt-2">
+                        <span class="text-warning fw-semibold"><i class="bi bi-tools me-1"></i>Requested Service:</span>
+                        <div class="text-white mt-1">{{ apt.reason }}</div>
+                    </div>
+                    {% if apt.assigned_mechanic %}
+                    <div class="border-top border-secondary border-opacity-25 pt-2 mt-2 text-info">
+                        <i class="bi bi-person-badge me-1"></i>Assigned Technician: <strong>{{ apt.assigned_mechanic.username }}</strong>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if apt.status == 'scheduled' or apt.status == 'confirmed' %}
+                <div class="mt-auto pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                    <span class="text-muted small">Status: In Reception Queue</span>
+                    <form method="post" action="{% url 'accounts:customer_appointment_cancel' apt.pk %}" onsubmit="return confirm('Are you sure you want to cancel this appointment request?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-xs">
+                            <i class="bi bi-x-circle me-1"></i>Cancel
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card app-card text-center py-5 text-muted">
+                <i class="bi bi-calendar-x fs-1 mb-2"></i>
+                <div class="h5 text-white mb-2">No Service Appointments Booked</div>
+                <p class="text-secondary small mb-3">Schedule your routine maintenance, inspection, or diagnostic appointment online with our certified technicians.</p>
+                <div>
+                    <a class="btn btn-primary btn-sm px-4 py-2" href="{{ book_url }}">
+                        <i class="bi bi-calendar-plus me-1"></i> Book Your First Service
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

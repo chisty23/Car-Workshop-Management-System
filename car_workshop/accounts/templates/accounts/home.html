@@ -1,0 +1,75 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="page-fade-in">
+    <div class="row g-4 align-items-stretch">
+        <div class="col-lg-7">
+            <div class="card app-card hero-panel h-100">
+                <div class="card-body p-4 p-xl-5">
+                    <span class="stat-pill mb-4 d-inline-flex align-items-center gap-2"><i class="bi bi-stars"></i> Commercial workshop operations</span>
+                    <h1 class="display-5 hero-title fw-bold mb-3">{{ page_title }}</h1>
+                    <p class="lead text-secondary mb-4">{{ page_summary }}</p>
+                    <div class="d-flex flex-wrap gap-3 mb-4">
+                        <a class="btn btn-primary btn-lg" href="{% url 'accounts:login' %}"><i class="bi bi-box-arrow-in-right me-2"></i>Sign in</a>
+                        <a class="btn btn-outline-light btn-lg" href="{% url 'accounts:signup' %}">Create account</a>
+                        <button class="btn btn-outline-light btn-lg" type="button" data-bs-toggle="modal" data-bs-target="#helpModal">See how it works</button>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-sm-4">
+                            <div class="surface p-3 h-100">
+                                <div class="text-secondary small text-uppercase">Operations</div>
+                                <div class="metric-value fs-3 fw-bold">Live</div>
+                                <div class="text-secondary small">Jobs, revenue, stock, and customer data in one place.</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="surface p-3 h-100">
+                                <div class="text-secondary small text-uppercase">Insights</div>
+                                <div class="metric-value fs-3 fw-bold">AI</div>
+                                <div class="text-secondary small">Ask questions about history and service trends.</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="surface p-3 h-100">
+                                <div class="text-secondary small text-uppercase">Access</div>
+                                <div class="metric-value fs-3 fw-bold">Role-based</div>
+                                <div class="text-secondary small">Everyone sees only the controls and data they need.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card app-card h-100">
+                <div class="card-body p-4 p-xl-5">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div>
+                            <div class="text-uppercase small text-secondary">System Highlights</div>
+                            <h2 class="h4 mb-0">Platform Capability Overview</h2>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-3">
+                        <div class="surface p-3 border border-secondary border-opacity-25 rounded-3">
+                            <div class="fw-bold text-white mb-1"><i class="bi bi-kanban text-teal me-2"></i>Drag & Drop Kanban Board</div>
+                            <div class="text-secondary small">Real-time status updates across 6 work stages with mechanic isolation.</div>
+                        </div>
+                        <div class="surface p-3 border border-secondary border-opacity-25 rounded-3">
+                            <div class="fw-bold text-white mb-1"><i class="bi bi-receipt text-success me-2"></i>Native Invoice & Payment Ledger</div>
+                            <div class="text-secondary small">Itemized billing, tax calculation, and partial/full payment tracking.</div>
+                        </div>
+                        <div class="surface p-3 border border-secondary border-opacity-25 rounded-3">
+                            <div class="fw-bold text-white mb-1"><i class="bi bi-bell text-warning me-2"></i>Automated Maintenance Engine</div>
+                            <div class="text-secondary small">Smart alerts for overdue vehicle service intervals and scheduled maintenance.</div>
+                        </div>
+                        <div class="surface p-3 border border-secondary border-opacity-25 rounded-3">
+                            <div class="fw-bold text-white mb-1"><i class="bi bi-robot text-info me-2"></i>AI Assistant & Context Retrieval</div>
+                            <div class="text-secondary small">Query workshop data using natural language with built-in RAG pipeline.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

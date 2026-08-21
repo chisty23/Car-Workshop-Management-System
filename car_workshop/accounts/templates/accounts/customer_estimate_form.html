@@ -1,0 +1,165 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center page-fade-in">
+    <div class="col-lg-9 col-xl-8">
+        <div class="card app-card border-0 shadow-sm border-top border-4 border-success">
+            <div class="card-body p-4 p-md-5">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                    <div>
+                        <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-file-earmark-text text-success fs-6"></i> Official Cost Quotation & Estimate
+                        </span>
+                        <h1 class="hero-title h4 fw-bold mb-0 text-white">{{ page_title }}</h1>
+                    </div>
+                    <a href="{{ cancel_url }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Estimates
+                    </a>
+                </div>
+
+                <!-- Error Messages -->
+                {% if form.errors %}
+                <div class="alert alert-danger shadow-sm mb-4" role="alert">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <h6 class="alert-heading fw-bold mb-0">Please correct the following errors:</h6>
+                    </div>
+                    <ul class="mb-0 small ps-3">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>
+                                    {% if field != '__all__' %}
+                                        <strong>{{ field|capfirst }}:</strong>
+                                    {% endif %}
+                                    {{ error }}
+                                </li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="post" novalidate class="vstack gap-4">
+                    {% csrf_token %}
+
+                    <!-- Step 1: Select Vehicle -->
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="id_vehicle" class="form-label text-white fw-bold mb-0">
+                                <i class="bi bi-car-front me-1 text-success"></i> 1. Select Vehicle <span class="text-danger">*</span>
+                            </label>
+                            <a href="{{ add_vehicle_url }}" class="text-info text-decoration-none small">
+                                <i class="bi bi-plus-circle me-1"></i>Add Another Car
+                            </a>
+                        </div>
+                        {{ form.vehicle }}
+                        {% if form.vehicle.errors %}
+                            <div class="text-danger small mt-1">{{ form.vehicle.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Step 2: Select Services with Live Pricing -->
+                    <div class="p-3 bg-dark bg-opacity-40 rounded-3 border border-secondary border-opacity-25">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                            <div>
+                                <label class="form-label text-white fw-bold mb-0">
+                                    <i class="bi bi-tags me-1 text-success"></i> 2. Choose Service Packages for Quote
+                                </label>
+                                <div class="text-secondary small">Select all workshop services and maintenance packages you need quoted.</div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 px-2 py-1" id="selected-service-count">0 items selected</span>
+                            </div>
+                        </div>
+
+                        <div class="row g-2" style="max-height: 280px; overflow-y: auto;">
+                            {% for checkbox in form.services %}
+                            <div class="col-md-6">
+                                <div class="p-2 bg-dark bg-opacity-60 rounded border border-secondary border-opacity-20 d-flex align-items-center justify-content-between">
+                                    <div class="form-check mb-0">
+                                        {{ checkbox.tag }}
+                                        <label class="form-check-label text-white small ps-1" for="{{ checkbox.id_for_label }}">
+                                            {{ checkbox.choice_label }}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12 text-muted small py-2">
+                                Standard mechanical & diagnostic overhaul packages available upon request.
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Scope of Work / Symptoms & Part Requirements -->
+                    <div>
+                        <label for="id_customer_notes" class="form-label text-white fw-bold mb-1">
+                            <i class="bi bi-card-text me-1 text-success"></i> 3. Scope of Work & Problem Description <span class="text-danger">*</span>
+                        </label>
+                        {{ form.customer_notes }}
+                        {% if form.customer_notes.errors %}
+                            <div class="text-danger small mt-1">{{ form.customer_notes.errors|join:", " }}</div>
+                        {% endif %}
+                        <div class="form-text text-muted small">Specify any specific symptoms, OEM parts preferred, modifications, or inspection requirements.</div>
+                    </div>
+
+                    <!-- Step 4: Preferred Completion Timeline -->
+                    <div>
+                        <label for="id_preferred_timeline" class="form-label text-white fw-bold mb-1">
+                            <i class="bi bi-hourglass-split me-1 text-success"></i> 4. Target / Preferred Completion Timeline (Optional)
+                        </label>
+                        {{ form.preferred_timeline }}
+                        {% if form.preferred_timeline.errors %}
+                            <div class="text-danger small mt-1">{{ form.preferred_timeline.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Informational Banner -->
+                    <div class="p-3 bg-dark bg-opacity-50 rounded-3 border border-secondary border-opacity-25 text-xs text-muted">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <i class="bi bi-info-circle-fill text-success fs-6"></i>
+                            <strong class="text-white">Estimate Review Workflow:</strong>
+                        </div>
+                        <div>Our workshop estimators will analyze your request, prepare an itemized quote with parts and labor, and send it back to your portal for digital authorization before any repairs begin.</div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex flex-wrap gap-2 pt-3 border-top border-secondary border-opacity-25">
+                        <button class="btn btn-success px-4 py-2 fw-semibold" type="submit">
+                            <i class="bi bi-file-earmark-plus me-1"></i> Submit Quotation Request
+                        </button>
+                        <a class="btn btn-outline-secondary px-4 py-2" href="{{ cancel_url }}">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('input[name="services"]');
+    const countBadge = document.getElementById('selected-service-count');
+
+    function updateCount() {
+        let count = 0;
+        checkboxes.forEach(cb => {
+            if (cb.checked) count++;
+        });
+        if (countBadge) {
+            countBadge.textContent = count + ' items selected';
+        }
+    }
+
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', updateCount);
+    });
+    updateCount();
+});
+</script>
+{% endblock %}

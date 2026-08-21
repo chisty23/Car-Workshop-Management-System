@@ -1,0 +1,143 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Service Quotations & Approvals{% endblock %}
+
+{% block content %}
+<div class="page-fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-file-earmark-text text-teal" style="color:var(--app-accent);"></i> Quotations & Approvals
+            </span>
+            <h1 class="hero-title h3 fw-bold mb-0">Estimates & Service Approvals</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:customer_jobs' %}">
+                <i class="bi bi-clipboard-pulse me-1"></i> Active Repairs
+            </a>
+            <a class="btn btn-primary btn-sm" href="{% url 'accounts:customer_request_estimate' %}">
+                <i class="bi bi-file-earmark-plus me-1"></i> Request Price Quote
+            </a>
+        </div>
+    </div>
+
+    <!-- ESTIMATE CARDS -->
+    <div class="d-flex flex-column gap-4">
+        {% for est in estimates %}
+        <div class="card app-card shadow-sm p-4 border-start border-4 border-{% if est.status == 'approved' or est.status == 'converted' %}success{% elif est.status == 'rejected' %}danger{% elif est.status == 'sent' or est.status == 'pending_approval' or est.status == 'draft' %}warning{% else %}secondary{% endif %}">
+            
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="font-mono fw-bold text-accent fs-5">{{ est.estimate_number }}</span>
+                        <span class="badge bg-{% if est.status == 'approved' or est.status == 'converted' %}success{% elif est.status == 'rejected' %}danger{% elif est.status == 'sent' or est.status == 'pending_approval' or est.status == 'draft' %}warning text-dark{% else %}secondary{% endif %} px-3 py-1 text-capitalize">
+                            {{ est.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="text-white fw-semibold fs-5">{{ est.vehicle.brand }} {{ est.vehicle.model_name }}</div>
+                    <div class="text-muted text-xs font-mono">Reg: <strong class="text-white">{{ est.vehicle.registration_number }}</strong> | Validity: <strong class="text-info">{{ est.validity_date|default:"30 Days" }}</strong></div>
+                </div>
+
+                <div class="text-end">
+                    <span class="text-secondary small d-block">Estimated Total</span>
+                    <span class="h3 text-success fw-bold font-mono mb-0">${{ est.total }}</span>
+                </div>
+            </div>
+
+            <!-- Cost Breakdown & Included Services -->
+            <div class="row g-3 mb-3">
+                <div class="col-md-7">
+                    <div class="p-3 bg-dark bg-opacity-40 rounded-3 text-xs border border-secondary border-opacity-25 h-100">
+                        <div class="text-warning fw-semibold mb-2"><i class="bi bi-tools me-1"></i>Proposed Scope of Work & Services:</div>
+                        <ul class="list-unstyled mb-2">
+                            {% for service in est.services.all %}
+                                <li class="d-flex justify-content-between py-1 border-bottom border-secondary border-opacity-10">
+                                    <span class="text-white"><i class="bi bi-check2-circle text-success me-1"></i>{{ service.name }}</span>
+                                    <span class="text-secondary font-mono">${{ service.standard_price }}</span>
+                                </li>
+                            {% empty %}
+                                <li class="text-muted">Standard mechanical overhaul & diagnostic services</li>
+                            {% endfor %}
+                        </ul>
+                        {% if est.notes %}
+                        <div class="border-top border-secondary border-opacity-25 pt-2 text-muted">
+                            <i class="bi bi-info-circle me-1"></i><strong>Technician Remarks:</strong> {{ est.notes }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="p-3 bg-dark bg-opacity-40 rounded-3 text-xs border border-secondary border-opacity-25 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="text-info fw-semibold mb-2"><i class="bi bi-receipt me-1"></i>Quotation Breakdown:</div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-secondary">Parts Total:</span>
+                                <span class="text-white font-mono">${{ est.parts_amount }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-secondary">Labor Total:</span>
+                                <span class="text-white font-mono">${{ est.labor_amount }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-secondary">Discount Applied:</span>
+                                <span class="text-warning font-mono">-${{ est.discount_amount }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-secondary">Estimated Tax:</span>
+                                <span class="text-white font-mono">${{ est.tax_amount }}</span>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between pt-2 border-top border-secondary border-opacity-25 fw-bold fs-6">
+                            <span class="text-white">Net Quoted Total:</span>
+                            <span class="text-success font-mono">${{ est.total }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Actions for Approving/Rejecting -->
+            <div class="d-flex flex-wrap gap-2 pt-2 border-top border-secondary border-opacity-25 align-items-center justify-content-between">
+                <div>
+                    {% if est.status == 'approved' or est.status == 'converted' %}
+                        <span class="text-success small fw-medium"><i class="bi bi-check-circle-fill me-1"></i>You approved this estimate. The workshop manager has scheduled the work order.</span>
+                    {% elif est.status == 'rejected' %}
+                        <span class="text-danger small fw-medium"><i class="bi bi-x-circle-fill me-1"></i>You declined this estimate. Contact workshop reception to revise terms.</span>
+                    {% else %}
+                        <span class="text-warning small fw-medium"><i class="bi bi-clock-fill me-1"></i>Awaiting your review and authorization to proceed with parts & labor.</span>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a class="btn btn-outline-info btn-sm" href="{% url 'billing:estimate_print' est.pk %}" target="_blank">
+                        <i class="bi bi-printer me-1"></i>View Official PDF Quote
+                    </a>
+
+                    {% if est.status == 'sent' or est.status == 'pending_approval' or est.status == 'draft' %}
+                        <a class="btn btn-success btn-sm px-3 fw-semibold" href="{% url 'billing:estimate_approve' est.pk %}">
+                            <i class="bi bi-check-lg me-1"></i>Approve & Authorize
+                        </a>
+                        <form method="post" action="{% url 'billing:estimate_reject' est.pk %}" class="d-inline" onsubmit="return confirm('Are you sure you want to decline this estimate?');">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger btn-sm" type="submit">
+                                <i class="bi bi-x-lg me-1"></i>Decline
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="card app-card text-center py-5 text-muted">
+            <i class="bi bi-file-earmark-x fs-1 mb-2"></i>
+            <div class="h5 text-white mb-2">No Estimates on File</div>
+            <p class="text-secondary small mb-3">When you request a service or inspection, our workshop estimators will prepare an itemized quote for your review and approval here.</p>
+            <div>
+                <a class="btn btn-primary btn-sm px-4 py-2" href="{% url 'accounts:customer_request_estimate' %}">
+                    <i class="bi bi-file-earmark-plus me-1"></i> Request a Service Quote
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,366 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center page-fade-in">
+    <div class="col-lg-10 col-xl-9">
+        <div class="card app-card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                    <div>
+                        <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-calculator text-primary"></i> Billing & Quotations
+                        </span>
+                        <h1 class="hero-title h4 fw-bold mb-0 text-white">{{ page_title }}</h1>
+                    </div>
+                    <a href="{{ cancel_url }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Estimates
+                    </a>
+                </div>
+
+                {% if form.errors %}
+                <div class="alert alert-danger shadow-sm mb-4" role="alert">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <h6 class="alert-heading fw-bold mb-0">Please correct the following errors:</h6>
+                    </div>
+                    <ul class="mb-0 small ps-3">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>
+                                    {% if field != '__all__' %}
+                                        <strong>{{ field|capfirst }}:</strong>
+                                    {% endif %}
+                                    {{ error }}
+                                </li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="post" novalidate class="vstack gap-4">
+                    {% csrf_token %}
+
+                    <!-- SECTION 1: Customer, Vehicle & Job Card -->
+                    <div class="p-3 p-md-4 rounded-3 border border-secondary border-opacity-25" style="background: rgba(255, 255, 255, 0.02);">
+                        <h6 class="text-uppercase text-secondary fw-semibold mb-3 small tracking-wide">
+                            <i class="bi bi-person-badge me-1 text-info"></i> Customer, Vehicle & Job Card
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="id_customer" class="form-label text-white small fw-medium">
+                                    Customer <span class="text-danger">*</span>
+                                </label>
+                                {{ form.customer }}
+                                {% if form.customer.errors %}
+                                    <div class="text-danger small mt-1">{{ form.customer.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="id_vehicle" class="form-label text-white small fw-medium mb-0">
+                                        Vehicle <span class="text-danger">*</span>
+                                    </label>
+                                    <a id="addVehicleLink" href="{{ create_vehicle_url }}" target="_blank" class="text-decoration-none text-info small">
+                                        <i class="bi bi-plus-circle me-1"></i>New Vehicle
+                                    </a>
+                                </div>
+                                {{ form.vehicle }}
+                                {% if form.vehicle.errors %}
+                                    <div class="text-danger small mt-1">{{ form.vehicle.errors|join:", " }}</div>
+                                {% endif %}
+
+                                <div id="noVehicleAlert" class="alert alert-warning py-2 px-3 small mt-2 d-none" role="alert">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    <span>This customer has no vehicles registered yet.</span>
+                                    <a id="addVehicleDirect" href="{{ create_vehicle_url }}" target="_blank" class="alert-link ms-1 fw-bold">
+                                        Add vehicle now &rarr;
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label for="id_job_card" class="form-label text-white small fw-medium">
+                                    Related Job Card <span class="text-secondary small">(Optional)</span>
+                                </label>
+                                {{ form.job_card }}
+                                {% if form.job_card.errors %}
+                                    <div class="text-danger small mt-1">{{ form.job_card.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: Included Services -->
+                    {% if form.services.field.queryset.exists %}
+                    <div class="p-3 p-md-4 rounded-3 border border-secondary border-opacity-25" style="background: rgba(255, 255, 255, 0.02);">
+                        <h6 class="text-uppercase text-secondary fw-semibold mb-3 small tracking-wide">
+                            <i class="bi bi-check2-square me-1 text-primary"></i> Services Included
+                        </h6>
+                        <div class="row g-2">
+                            {% for service_choice in form.services %}
+                                <div class="col-sm-6 col-md-4">
+                                    <div class="form-check p-2 rounded border border-secondary border-opacity-10" style="background: rgba(255,255,255,0.03);">
+                                        {{ service_choice.tag }}
+                                        <label class="form-check-label text-white small ms-1" for="{{ service_choice.id_for_label }}">
+                                            {{ service_choice.choice_label }}
+                                        </label>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.services.errors %}
+                            <div class="text-danger small mt-2">{{ form.services.errors|join:", " }}</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- SECTION 3: Cost Breakdown & Live Calculation -->
+                    <div class="p-3 p-md-4 rounded-3 border border-secondary border-opacity-25" style="background: rgba(255, 255, 255, 0.02);">
+                        <h6 class="text-uppercase text-secondary fw-semibold mb-3 small tracking-wide">
+                            <i class="bi bi-cash-stack me-1 text-success"></i> Cost Breakdown ($)
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-sm-6 col-md-3">
+                                <label for="id_parts_amount" class="form-label text-white small fw-medium">
+                                    Parts Amount ($)
+                                </label>
+                                {{ form.parts_amount }}
+                                {% if form.parts_amount.errors %}
+                                    <div class="text-danger small mt-1">{{ form.parts_amount.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-sm-6 col-md-3">
+                                <label for="id_labor_amount" class="form-label text-white small fw-medium">
+                                    Labor Amount ($)
+                                </label>
+                                {{ form.labor_amount }}
+                                {% if form.labor_amount.errors %}
+                                    <div class="text-danger small mt-1">{{ form.labor_amount.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-sm-6 col-md-3">
+                                <label for="id_discount_amount" class="form-label text-white small fw-medium">
+                                    Discount Amount ($)
+                                </label>
+                                {{ form.discount_amount }}
+                                {% if form.discount_amount.errors %}
+                                    <div class="text-danger small mt-1">{{ form.discount_amount.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-sm-6 col-md-3">
+                                <label for="id_tax_amount" class="form-label text-white small fw-medium">
+                                    Tax Amount ($)
+                                </label>
+                                {{ form.tax_amount }}
+                                {% if form.tax_amount.errors %}
+                                    <div class="text-danger small mt-1">{{ form.tax_amount.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Live Calculation Summary Card -->
+                            <div class="col-12 mt-3">
+                                <div class="p-3 rounded-3 border border-primary border-opacity-25 d-flex flex-wrap justify-content-between align-items-center gap-3" style="background: rgba(13, 110, 253, 0.05);">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <i class="bi bi-info-circle text-primary fs-5"></i>
+                                        <div>
+                                            <span class="text-secondary small">Estimated Calculation:</span>
+                                            <div class="text-white small fw-medium" id="calcBreakdownText">Parts + Labor - Discount + Tax</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="text-secondary small text-uppercase d-block">Estimated Total</span>
+                                        <span class="h4 text-success fw-bold mb-0" id="liveEstimatedTotal">$0.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 4: Validity, Status & Notes -->
+                    <div class="p-3 p-md-4 rounded-3 border border-secondary border-opacity-25" style="background: rgba(255, 255, 255, 0.02);">
+                        <h6 class="text-uppercase text-secondary fw-semibold mb-3 small tracking-wide">
+                            <i class="bi bi-calendar-event me-1 text-warning"></i> Validity, Status & Notes
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="id_validity_date" class="form-label text-white small fw-medium">
+                                    Estimate Validity Date
+                                </label>
+                                {{ form.validity_date }}
+                                {% if form.validity_date.errors %}
+                                    <div class="text-danger small mt-1">{{ form.validity_date.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="id_status" class="form-label text-white small fw-medium">
+                                    Estimate Status
+                                </label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                    <div class="text-danger small mt-1">{{ form.status.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-12">
+                                <label for="id_notes" class="form-label text-white small fw-medium">
+                                    Terms / Notes
+                                </label>
+                                {{ form.notes }}
+                                {% if form.notes.errors %}
+                                    <div class="text-danger small mt-1">{{ form.notes.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex flex-wrap gap-2 pt-3 border-top border-secondary border-opacity-25">
+                        <button class="btn btn-primary px-4 py-2 fw-semibold" type="submit">
+                            <i class="bi bi-check2-circle me-1"></i> Save Estimate
+                        </button>
+                        <a class="btn btn-outline-secondary px-4 py-2" href="{{ cancel_url }}">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if customer_resources_url %}
+<script>
+(function () {
+    "use strict";
+
+    var RESOURCES_URL = "{{ customer_resources_url }}";
+    var CREATE_VEHICLE_BASE_URL = "{{ create_vehicle_url }}";
+    var customerSelect = document.getElementById("id_customer");
+    var vehicleSelect  = document.getElementById("id_vehicle");
+    var jobCardSelect  = document.getElementById("id_job_card");
+    var noVehicleAlert = document.getElementById("noVehicleAlert");
+    var addVehicleLink = document.getElementById("addVehicleLink");
+    var addVehicleDirect = document.getElementById("addVehicleDirect");
+
+    var partsInput    = document.getElementById("id_parts_amount");
+    var laborInput    = document.getElementById("id_labor_amount");
+    var discountInput = document.getElementById("id_discount_amount");
+    var taxInput      = document.getElementById("id_tax_amount");
+    var totalDisplay  = document.getElementById("liveEstimatedTotal");
+
+    function updateLiveTotal() {
+        if (!totalDisplay) return;
+        var parts = parseFloat(partsInput ? partsInput.value : 0) || 0;
+        var labor = parseFloat(laborInput ? laborInput.value : 0) || 0;
+        var discount = parseFloat(discountInput ? discountInput.value : 0) || 0;
+        var tax = parseFloat(taxInput ? taxInput.value : 0) || 0;
+
+        var total = Math.max(0, (parts + labor) - discount + tax);
+        totalDisplay.textContent = "$" + total.toFixed(2);
+    }
+
+    [partsInput, laborInput, discountInput, taxInput].forEach(function(el) {
+        if (el) {
+            el.addEventListener("input", updateLiveTotal);
+            el.addEventListener("change", updateLiveTotal);
+        }
+    });
+    updateLiveTotal();
+
+    if (!customerSelect || !vehicleSelect) return;
+
+    function updateVehicleUrl(customerId) {
+        var url = CREATE_VEHICLE_BASE_URL;
+        if (customerId) {
+            url += (url.indexOf("?") === -1 ? "?" : "&") + "customer=" + encodeURIComponent(customerId);
+        }
+        if (addVehicleLink) addVehicleLink.href = url;
+        if (addVehicleDirect) addVehicleDirect.href = url;
+    }
+
+    function loadCustomerResources(customerId, selectedVehicleId, selectedJobCardId) {
+        if (!customerId) {
+            vehicleSelect.innerHTML = '<option value="">— Select a customer first —</option>';
+            if (jobCardSelect) jobCardSelect.innerHTML = '<option value="">— Select a customer first —</option>';
+            if (noVehicleAlert) noVehicleAlert.classList.add("d-none");
+            updateVehicleUrl("");
+            return;
+        }
+
+        updateVehicleUrl(customerId);
+        vehicleSelect.disabled = true;
+        if (jobCardSelect) jobCardSelect.disabled = true;
+
+        fetch(RESOURCES_URL + "?customer_id=" + encodeURIComponent(customerId))
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                // Populate vehicles
+                vehicleSelect.innerHTML = '<option value="">---------</option>';
+                var vehicles = data.vehicles || [];
+
+                if (vehicles.length === 0) {
+                    vehicleSelect.innerHTML = '<option value="">— No vehicles registered for this customer —</option>';
+                    if (noVehicleAlert) noVehicleAlert.classList.remove("d-none");
+                } else {
+                    if (noVehicleAlert) noVehicleAlert.classList.add("d-none");
+                    vehicles.forEach(function(v) {
+                        var opt = document.createElement("option");
+                        opt.value = v.id;
+                        opt.textContent = v.text;
+                        if (selectedVehicleId && String(v.id) === String(selectedVehicleId)) {
+                            opt.selected = true;
+                        }
+                        vehicleSelect.appendChild(opt);
+                    });
+
+                    if (vehicles.length === 1 && !selectedVehicleId) {
+                        vehicleSelect.value = vehicles[0].id;
+                    }
+                }
+                vehicleSelect.disabled = false;
+
+                // Populate job cards
+                if (jobCardSelect) {
+                    jobCardSelect.innerHTML = '<option value="">--------- (None / Standalone Estimate)</option>';
+                    var jobCards = data.job_cards || [];
+                    jobCards.forEach(function(j) {
+                        var opt = document.createElement("option");
+                        opt.value = j.id;
+                        opt.textContent = j.text;
+                        if (selectedJobCardId && String(j.id) === String(selectedJobCardId)) {
+                            opt.selected = true;
+                        }
+                        jobCardSelect.appendChild(opt);
+                    });
+                    jobCardSelect.disabled = false;
+                }
+            })
+            .catch(function(err) {
+                console.error("Error fetching customer resources:", err);
+                vehicleSelect.disabled = false;
+                if (jobCardSelect) jobCardSelect.disabled = false;
+            });
+    }
+
+    customerSelect.addEventListener("change", function () {
+        loadCustomerResources(this.value, null, null);
+    });
+
+    if (customerSelect.value) {
+        var currentVehicle = vehicleSelect.value;
+        var currentJobCard = jobCardSelect ? jobCardSelect.value : null;
+        loadCustomerResources(customerSelect.value, currentVehicle, currentJobCard);
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}

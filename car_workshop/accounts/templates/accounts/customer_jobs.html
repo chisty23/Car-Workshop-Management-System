@@ -1,0 +1,152 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Active Repair Jobs & Progress Tracker{% endblock %}
+
+{% block content %}
+<div class="page-fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-clipboard-pulse text-teal" style="color:var(--app-accent);"></i> Workshop Floor Connection
+            </span>
+            <h1 class="hero-title h3 fw-bold mb-0">Active Repair Orders & Live Tracking</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:customer_estimates' %}">
+                <i class="bi bi-file-earmark-text me-1"></i> Estimates
+            </a>
+            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:customer_invoices' %}">
+                <i class="bi bi-receipt me-1"></i> Invoices
+            </a>
+            <a class="btn btn-primary btn-sm" href="{% url 'accounts:customer_request_job' %}">
+                <i class="bi bi-wrench me-1"></i> Submit Repair Request
+            </a>
+        </div>
+    </div>
+
+    <!-- JOBS LIST -->
+    <div class="d-flex flex-column gap-4">
+        {% for job in jobs %}
+        <div class="card app-card shadow-sm p-4 border-start border-4 border-{% if job.status == 'delivered' %}success{% elif job.status == 'completed' %}info{% elif job.status == 'in_progress' %}primary{% elif job.status == 'waiting_parts' %}warning{% else %}secondary{% endif %}">
+            
+            <!-- Job Card Header -->
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3 pb-3 border-bottom border-secondary border-opacity-25">
+                <div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="font-mono fw-bold text-accent fs-5">{{ job.job_number }}</span>
+                        <span class="badge bg-{% if job.status == 'delivered' %}success{% elif job.status == 'completed' %}info{% elif job.status == 'in_progress' %}primary{% elif job.status == 'waiting_parts' %}warning text-dark{% else %}secondary{% endif %} px-3 py-1 text-capitalize">
+                            {{ job.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="text-white fw-semibold fs-5">{{ job.vehicle.brand }} {{ job.vehicle.model_name }}</div>
+                    <div class="text-muted text-xs font-mono">Reg No: <strong class="text-white">{{ job.vehicle.registration_number }}</strong> | Bay: <strong class="text-info">{{ job.get_bay_number_display }}</strong></div>
+                </div>
+
+                <div class="text-end">
+                    {% if job.assigned_mechanic %}
+                    <div class="d-inline-flex align-items-center gap-2 p-2 bg-dark bg-opacity-50 rounded-3 border border-secondary border-opacity-25 mb-2">
+                        <i class="bi bi-person-gear text-primary fs-5"></i>
+                        <div class="text-start">
+                            <span class="text-secondary small d-block" style="font-size:0.7rem;">Assigned Lead Mechanic</span>
+                            <strong class="text-white small">{{ job.assigned_mechanic.username }}</strong>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="text-muted small">Est. Delivery: <strong class="text-warning font-mono">{{ job.estimated_delivery|default:"In Progress" }}</strong></div>
+                </div>
+            </div>
+
+            <!-- Complaint, Technical Diagnosis & AI Summary -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <div class="p-3 bg-dark bg-opacity-40 rounded-3 text-xs border border-secondary border-opacity-25 h-100">
+                        <div class="text-warning fw-semibold mb-1"><i class="bi bi-exclamation-circle me-1"></i>Reported Complaint:</div>
+                        <div class="text-white mb-2">{{ job.complaint }}</div>
+
+                        {% if job.diagnosis %}
+                        <div class="text-info fw-semibold mb-1 border-top border-secondary border-opacity-25 pt-2"><i class="bi bi-wrench me-1"></i>Technician Diagnosis:</div>
+                        <div class="text-secondary">{{ job.diagnosis }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="p-3 bg-dark bg-opacity-40 rounded-3 text-xs border border-teal border-opacity-25 h-100" style="border-color: rgba(32, 201, 151, 0.3) !important;">
+                        <div class="text-teal fw-semibold mb-1" style="color:var(--app-accent);"><i class="bi bi-robot me-1"></i>AI Plain-English Status Translator:</div>
+                        <p class="text-white mb-2" style="font-size:0.85rem; line-height: 1.4;">
+                            {{ job.customer_friendly_update }}
+                        </p>
+                        {% if job.services.all %}
+                        <div class="border-top border-secondary border-opacity-25 pt-2 text-secondary">
+                            <strong>Services:</strong> 
+                            {% for s in job.services.all %}
+                                <span class="badge bg-secondary bg-opacity-50 text-white me-1">{{ s.name }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visual 5-Stage Stepper -->
+            <div class="p-3 bg-dark bg-opacity-30 rounded-3 border border-secondary border-opacity-10 mb-3">
+                <div class="position-relative my-2 px-2">
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {% if job.status == 'pending' %}15%{% elif job.status == 'in_progress' %}40%{% elif job.status == 'waiting_parts' %}60%{% elif job.status == 'completed' %}85%{% elif job.status == 'delivered' %}100%{% else %}10%{% endif %};"></div>
+                    </div>
+                    <div class="d-flex justify-content-between text-center mt-3 text-xs">
+                        <div class="{% if job.status == 'pending' or job.status == 'in_progress' or job.status == 'waiting_parts' or job.status == 'completed' or job.status == 'delivered' %}text-success fw-bold{% else %}text-muted{% endif %}">
+                            <i class="bi bi-clock-history d-block fs-5 mb-1"></i>1. Intake / Pending
+                        </div>
+                        <div class="{% if job.status == 'in_progress' or job.status == 'waiting_parts' or job.status == 'completed' or job.status == 'delivered' %}text-success fw-bold{% else %}text-muted{% endif %}">
+                            <i class="bi bi-tools d-block fs-5 mb-1"></i>2. In Repair (Bay)
+                        </div>
+                        <div class="{% if job.status == 'waiting_parts' %}text-warning fw-bold{% elif job.status == 'completed' or job.status == 'delivered' %}text-success fw-bold{% else %}text-muted{% endif %}">
+                            <i class="bi bi-box-seam d-block fs-5 mb-1"></i>3. Parts / Sourcing
+                        </div>
+                        <div class="{% if job.status == 'completed' or job.status == 'delivered' %}text-success fw-bold{% else %}text-muted{% endif %}">
+                            <i class="bi bi-check2-circle d-block fs-5 mb-1"></i>4. Testing & Done
+                        </div>
+                        <div class="{% if job.status == 'delivered' %}text-success fw-bold{% else %}text-muted{% endif %}">
+                            <i class="bi bi-key-fill d-block fs-5 mb-1"></i>5. Ready for Pickup
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons Linking Customer to Workshop Reports -->
+            <div class="d-flex flex-wrap gap-2 pt-2 border-top border-secondary border-opacity-25 align-items-center justify-content-between">
+                <div class="text-muted small">
+                    Labor Hours: <strong class="text-white">{{ job.labor_hours }} hrs</strong> | Estimated Cost: <strong class="text-success font-mono">${{ job.estimated_cost }}</strong>
+                </div>
+                <div class="d-flex gap-2">
+                    {% if job.has_inspection %}
+                        <a class="btn btn-outline-info btn-sm" href="{% url 'jobcards:inspection_print' job.pk %}" target="_blank">
+                            <i class="bi bi-file-earmark-check me-1"></i>View 13-Pt Inspection Report
+                        </a>
+                    {% endif %}
+                    {% if job.invoice %}
+                        <a class="btn btn-success btn-sm" href="{% url 'billing:invoice_print' job.invoice.pk %}" target="_blank">
+                            <i class="bi bi-receipt me-1"></i>View Official Invoice
+                        </a>
+                    {% endif %}
+                    <a class="btn btn-outline-light btn-sm" href="{% url 'vehicles:history' job.vehicle.pk %}" target="_blank">
+                        <i class="bi bi-card-checklist me-1"></i>Vehicle History Passport
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="card app-card text-center py-5 text-muted">
+            <i class="bi bi-clipboard-x fs-1 mb-2"></i>
+            <div class="h5 text-white mb-2">No Active Repair Orders</div>
+            <p class="text-secondary small mb-3">When your vehicle is checked in at the workshop, you can monitor live stage-by-stage repair progress, mechanic diagnosis, and digital inspection sheets right here.</p>
+            <div>
+                <a class="btn btn-primary btn-sm px-4 py-2" href="{% url 'accounts:customer_request_job' %}">
+                    <i class="bi bi-wrench me-1"></i> Submit Repair Request
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,259 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ title|default:'Dashboard' }}{% endblock %}
+{% block extra_head %}
+{{ chart_data|json_script:"dashboard-chart-data" }}
+{% endblock %}
+{% block content %}
+<script>
+    window.appChartData = (function () {
+        const raw = JSON.parse(document.getElementById('dashboard-chart-data').textContent);
+        const output = {};
+        Object.entries(raw).forEach(([key, rows]) => {
+            output[key] = {
+                labels: rows.map((row) => row.label),
+                values: rows.map((row) => row.value),
+            };
+        });
+        return output;
+    })();
+</script>
+
+<div class="page-fade-in d-grid gap-4">
+    <div class="card app-card hero-panel">
+        <div class="card-body p-4 p-xl-5">
+            <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start">
+                <div>
+                    <span class="stat-pill mb-3 d-inline-flex align-items-center gap-2"><i class="bi bi-graph-up"></i> {{ role|title }} workspace</span>
+                    <h1 class="hero-title display-6 fw-bold mb-3">{{ title }}</h1>
+                    <p class="lead text-secondary mb-0">{{ summary }}</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-outline-light" type="button" data-bs-toggle="modal" data-bs-target="#helpModal">Quick help</button>
+                    <a class="btn btn-primary" href="{% url 'chatbot:chat' %}"><i class="bi bi-robot me-1"></i> Ask AI</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 g-xl-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card app-card metric-card h-100">
+                <div class="card-body p-4">
+                    <div class="text-secondary small text-uppercase">{{ primary_label }}</div>
+                    <div class="metric-value display-6 fw-bold mt-2">{{ primary_value }}</div>
+                    <div class="text-secondary small mt-2">Live metric from the workshop database.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card app-card metric-card h-100">
+                <div class="card-body p-4">
+                    <div class="text-secondary small text-uppercase">{{ secondary_label }}</div>
+                    <div class="metric-value display-6 fw-bold mt-2">{{ secondary_value }}</div>
+                    <div class="text-secondary small mt-2">Useful for day-to-day operational decisions.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card app-card metric-card h-100">
+                <div class="card-body p-4">
+                    <div class="text-secondary small text-uppercase">Customers</div>
+                    <div class="metric-value display-6 fw-bold mt-2">{{ metrics.customers }}</div>
+                    <div class="text-secondary small mt-2">Registered workshop customers.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card app-card metric-card h-100">
+                <div class="card-body p-4">
+                    <div class="text-secondary small text-uppercase">Vehicles</div>
+                    <div class="metric-value display-6 fw-bold mt-2">{{ metrics.vehicles }}</div>
+                    <div class="text-secondary small mt-2">Vehicles under workshop management.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if chart_data.monthlyRevenue %}
+        <div class="row g-3 g-xl-4">
+            <div class="col-xl-8">
+                <div class="card app-card h-100">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <div class="text-secondary small text-uppercase">Performance</div>
+                                <h2 class="h4 mb-0">Monthly revenue and jobs</h2>
+                            </div>
+                        </div>
+                        <div class="chart-shell">
+                            <canvas data-chart="monthlyRevenue" data-chart-type="line" data-chart-label="Revenue" data-chart-color="#2dd4bf"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4">
+                <div class="card app-card h-100">
+                    <div class="card-body p-4">
+                        <div class="text-secondary small text-uppercase mb-2">Trend snapshot</div>
+                        <div class="d-grid gap-3">
+                            {% for trend in trend_cards %}
+                                <div class="trend-card p-3">
+                                    <div class="small text-secondary text-uppercase">{{ trend.label }}</div>
+                                    <div class="fw-bold fs-4 mt-1">{{ trend.value }}</div>
+                                    <div class="text-secondary small">{{ trend.detail }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="row g-3 g-xl-4">
+            <div class="col-12">
+                <div class="card app-card h-100">
+                    <div class="card-body p-4">
+                        <div class="text-secondary small text-uppercase mb-2">Trend snapshot</div>
+                        <div class="d-grid gap-3">
+                            {% for trend in trend_cards %}
+                                <div class="trend-card p-3">
+                                    <div class="small text-secondary text-uppercase">{{ trend.label }}</div>
+                                    <div class="fw-bold fs-4 mt-1">{{ trend.value }}</div>
+                                    <div class="text-secondary small">{{ trend.detail }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <div class="row g-3 g-xl-4">
+        <div class="col-lg-6 col-xl-4">
+            <div class="card app-card h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Popular services</h2>
+                    <div class="d-grid gap-2">
+                        {% for item in popular_services %}
+                            <div class="surface p-3">{{ item }}</div>
+                        {% empty %}
+                            <div class="empty-state">No service data yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 col-xl-4">
+            <div class="card app-card h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Top serviced vehicles</h2>
+                    <div class="d-grid gap-2">
+                        {% for item in top_vehicles %}
+                            <div class="surface p-3">{{ item }}</div>
+                        {% empty %}
+                            <div class="empty-state">No vehicle history yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-12 col-xl-4">
+            <div class="card app-card h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Inventory alerts</h2>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-secondary">Low stock parts</span>
+                        <span class="fw-bold">{{ inventory.low_stock_count }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="text-secondary">Healthy stock parts</span>
+                        <span class="fw-bold">{{ inventory.healthy_stock_count }}</span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        {% for part in inventory.low_stock_parts %}
+                            <div class="surface p-3">
+                                <div class="fw-semibold">{{ part.name }}</div>
+                                <div class="text-secondary small">{{ part.part_number }} · {{ part.quantity_on_hand }} on hand / reorder at {{ part.reorder_level }}</div>
+                            </div>
+                        {% empty %}
+                            <div class="empty-state">No low stock alerts.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if chart_data.monthlyRevenue %}
+    <div class="row g-3 g-xl-4">
+        <div class="col-lg-6">
+            <div class="card app-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 mb-0">Recommended Maintenance Reminders</h2>
+                        <a class="btn btn-sm btn-outline-light" href="{% url 'reports:reminders_center' %}">View all</a>
+                    </div>
+                    <div class="d-grid gap-3">
+                        {% for item in reminders|slice:":3" %}
+                            <div class="p-3 bg-dark bg-opacity-50 rounded-3 border border-warning border-opacity-50 text-xs">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold text-white fs-6">{{ item.vehicle }}</span>
+                                    <span class="badge bg-danger">{{ item.priority }} Priority</span>
+                                </div>
+                                <div class="text-warning fw-semibold mb-1"><i class="bi bi-tools me-1"></i>{{ item.service_due }}</div>
+                                <div class="text-muted">Overdue: {{ item.days_overdue }} days</div>
+                            </div>
+                        {% empty %}
+                            <div class="empty-state">No pending vehicle service alerts.</div>
+                        {% endfor %}
+                    </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card app-card h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Workshop intelligence</h2>
+                    <div class="d-grid gap-2">
+                        <div class="surface p-3">{{ retention_summary }}</div>
+                        <div class="surface p-3">{{ inventory_turnover_summary }}</div>
+                        {% for item in fastest_growing_services %}
+                            <div class="surface p-3">Fastest growing service: {{ item }}</div>
+                        {% endfor %}
+                        {% for item in frequently_replaced_parts %}
+                            <div class="surface p-3">Frequently replaced part: {{ item }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 g-xl-4">
+        <div class="col-lg-6">
+            <div class="card app-card h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Monthly profit estimate</h2>
+                    <div class="chart-shell">
+                        <canvas data-chart="monthlyProfit" data-chart-type="bar" data-chart-label="Profit" data-chart-color="#38bdf8"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card app-card h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Service mix</h2>
+                    <div class="chart-shell">
+                        <canvas data-chart="serviceDistribution" data-chart-type="bar" data-chart-label="Services" data-chart-color="#f59e0b"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

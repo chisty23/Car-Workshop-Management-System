@@ -1,0 +1,89 @@
+{% extends 'accounts/base.html' %}
+{% block title %}My Invoices & Payment Receipts{% endblock %}
+
+{% block content %}
+<div class="page-fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-receipt text-success"></i> Billing & Accounts
+            </span>
+            <h1 class="hero-title h3 fw-bold mb-0">My Invoices & Receipts</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:customer_jobs' %}">
+                <i class="bi bi-clipboard-pulse me-1"></i> Active Repairs
+            </a>
+            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:customer_vehicles' %}">
+                <i class="bi bi-car-front me-1"></i> My Garage
+            </a>
+        </div>
+    </div>
+
+    <!-- INVOICES CARDS -->
+    <div class="row g-3">
+        {% for inv in invoices %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card app-card p-4 h-100 border-start border-4 border-{% if inv.status == 'paid' %}success{% elif inv.status == 'partially_paid' %}warning{% elif inv.status == 'void' %}danger{% else %}info{% endif %} d-flex flex-column">
+                
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="font-mono text-accent fw-bold fs-6">{{ inv.invoice_number }}</span>
+                    <span class="badge bg-{% if inv.status == 'paid' %}success{% elif inv.status == 'partially_paid' %}warning text-dark{% elif inv.status == 'void' %}danger{% else %}info{% endif %} px-3 py-1 text-capitalize">
+                        {{ inv.get_status_display }}
+                    </span>
+                </div>
+
+                <div class="fw-bold fs-5 text-white mb-1">
+                    {{ inv.job_card.vehicle.brand }} {{ inv.job_card.vehicle.model_name }}
+                </div>
+                <div class="text-xs text-muted mb-3 font-mono">
+                    Reg: <strong class="text-white">{{ inv.job_card.vehicle.registration_number }}</strong> | Job: {{ inv.job_card.job_number }}
+                </div>
+
+                <div class="p-3 bg-dark bg-opacity-50 rounded-3 mb-3 text-xs border border-secondary border-opacity-25">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-secondary">Subtotal:</span>
+                        <span class="text-white font-mono">${{ inv.subtotal }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="text-secondary">Tax:</span>
+                        <span class="text-white font-mono">${{ inv.tax_amount }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-secondary">Amount Paid:</span>
+                        <span class="text-success font-mono">${{ inv.amount_paid }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between pt-2 border-top border-secondary border-opacity-25 fw-bold fs-6">
+                        <span class="text-white">Invoice Total:</span>
+                        <span class="text-success font-mono">${{ inv.total_amount }}</span>
+                    </div>
+                    {% if inv.balance_due > 0 %}
+                    <div class="d-flex justify-content-between pt-1 text-danger fw-bold">
+                        <span>Balance Due:</span>
+                        <span class="font-mono">${{ inv.balance_due }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="mt-auto pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center">
+                    <div class="text-muted small">
+                        Issued: <strong class="text-white">{{ inv.issued_at|date:"M d, Y" }}</strong>
+                    </div>
+                    <a class="btn btn-outline-info btn-sm" href="{% url 'billing:invoice_print' inv.pk %}" target="_blank">
+                        <i class="bi bi-printer me-1"></i>Print Receipt
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card app-card text-center py-5 text-muted">
+                <i class="bi bi-receipt fs-1 mb-2"></i>
+                <div class="h5 text-white mb-2">No Invoices on Record</div>
+                <p class="text-secondary small mb-3">Once your repair orders are completed and invoiced, your itemized receipts and payment breakdowns will appear here.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

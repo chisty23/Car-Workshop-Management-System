@@ -1,0 +1,135 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Customer Portal & Virtual Garage{% endblock %}
+{% block content %}
+<div class="page-fade-in">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2"><i class="bi bi-person-badge text-teal"></i> Customer Self-Service Portal</span>
+            <h1 class="hero-title h3 fw-bold mb-0">Welcome back, {{ customer.full_name }}</h1>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:customer_vehicles' %}"><i class="bi bi-car-front me-1"></i> Garage</a>
+            <a class="btn btn-outline-info btn-sm" href="{% url 'accounts:customer_request_estimate' %}"><i class="bi bi-file-earmark-plus me-1"></i> Request Quote</a>
+            <a class="btn btn-outline-warning btn-sm" href="{% url 'accounts:customer_request_job' %}"><i class="bi bi-wrench me-1"></i> Report Repair</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'accounts:customer_book_appointment' %}"><i class="bi bi-calendar-plus me-1"></i> Book Appointment</a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><a href="{% url 'accounts:customer_vehicles' %}" class="text-decoration-none"><div class="surface p-3 h-100"><div class="text-secondary small">My Vehicles</div><div class="h3 fw-bold mb-0 text-white">{{ vehicles_count }}</div></div></a></div>
+        <div class="col-6 col-lg-3"><a href="{% url 'accounts:customer_appointments' %}" class="text-decoration-none"><div class="surface p-3 h-100"><div class="text-secondary small">Service Appointments</div><div class="h3 fw-bold mb-0 text-primary">{{ upcoming_appointments_count }}</div></div></a></div>
+        <div class="col-6 col-lg-3"><a href="{% url 'accounts:customer_jobs' %}" class="text-decoration-none"><div class="surface p-3 h-100"><div class="text-secondary small">Active Repair Orders</div><div class="h3 fw-bold mb-0 text-warning">{{ active_jobs_count }}</div></div></a></div>
+        <div class="col-6 col-lg-3"><a href="{% url 'accounts:customer_invoices' %}" class="text-decoration-none"><div class="surface p-3 h-100"><div class="text-secondary small">Invoices & Receipts</div><div class="h3 fw-bold mb-0 text-success">{{ invoice_count }}</div></div></a></div>
+    </div>
+
+    <!-- Reminders / Service Due Alerts -->
+    {% if my_reminders %}
+    <div class="card app-card hero-panel mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3 text-warning"><i class="bi bi-bell-fill me-2"></i>Recommended Maintenance Reminders</h5>
+            <div class="row g-3">
+                {% for r in my_reminders %}
+                <div class="col-md-6">
+                    <div class="p-3 bg-dark bg-opacity-50 rounded-3 border border-warning border-opacity-50 text-xs">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold text-white fs-6">{{ r.vehicle }}</span>
+                            <span class="badge bg-danger">{{ r.priority }} Priority</span>
+                        </div>
+                        <div class="text-warning fw-semibold mb-2"><i class="bi bi-tools me-1"></i>{{ r.service_due }}</div>
+                        <div class="text-muted">Overdue: <strong>{{ r.days_overdue }} days</strong> | Last Serviced: {{ r.last_serviced }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Pending Estimates Requiring Customer Approval -->
+    {% if pending_estimates %}
+    <div class="card app-card mb-4 border-start border-4 border-warning">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0 text-warning"><i class="bi bi-exclamation-triangle-fill me-2"></i>Estimates Pending Your Approval</h5>
+                <a href="{% url 'accounts:customer_estimates' %}" class="btn btn-outline-light btn-sm">All Estimates</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-xs mb-0">
+                    <thead>
+                        <tr>
+                            <th>Estimate No</th>
+                            <th>Vehicle</th>
+                            <th>Status</th>
+                            <th>Quoted Total</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for est in pending_estimates %}
+                        <tr>
+                            <td class="fw-bold text-white">{{ est.estimate_number }}</td>
+                            <td>{{ est.vehicle.registration_number }}</td>
+                            <td><span class="badge bg-warning text-dark">{{ est.get_status_display }}</span></td>
+                            <td class="fw-bold text-success fs-6">${{ est.total }}</td>
+                            <td class="text-end">
+                                <a class="btn btn-success btn-sm me-1" href="{% url 'billing:estimate_approve' est.pk %}"><i class="bi bi-check-lg me-1"></i>Approve</a>
+                                <a class="btn btn-outline-info btn-sm me-1" href="{% url 'billing:estimate_print' est.pk %}" target="_blank">View Quote</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Virtual Garage Cards -->
+    <h5 class="fw-bold mb-3 text-white"><i class="bi bi-car-front-fill me-2 text-teal" style="color:var(--app-accent);"></i>My Virtual Garage</h5>
+    <div class="row g-3 mb-4">
+        {% for v in vehicles %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card app-card p-4 h-100 position-relative">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-dark border border-secondary text-white font-mono px-3 py-1">{{ v.registration_number }}</span>
+                    <a class="btn btn-outline-info btn-xs" href="{% url 'vehicles:history' v.pk %}" target="_blank"><i class="bi bi-printer me-1"></i>Passport</a>
+                </div>
+                <div class="fw-bold fs-5 text-white mb-1">{{ v.brand }} {{ v.model_name }}</div>
+                <div class="text-xs text-muted mb-2">Year: {{ v.manufacture_year|default:"N/A" }} | Fuel: <span class="text-capitalize">{{ v.get_fuel_type_display }}</span></div>
+
+                <!-- AI Health Scorecard Gauge -->
+                {% with h=v.health_score_data %}
+                <div class="p-3 bg-dark bg-opacity-50 rounded-3 mb-3 text-xs border border-secondary border-opacity-25">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold text-white"><i class="bi bi-shield-heart me-1 text-teal"></i>AI Health Score:</span>
+                        <span class="badge {{ h.badge_class }} px-2 py-1 fs-6 font-mono">{{ h.score }}%</span>
+                    </div>
+                    <div class="progress mb-2" style="height: 6px;">
+                        <div class="progress-bar {% if h.score >= 85 %}bg-success{% elif h.score >= 70 %}bg-info{% elif h.score >= 50 %}bg-warning{% else %}bg-danger{% endif %}" role="progressbar" style="width: {{ h.score }}%;"></div>
+                    </div>
+                    <div class="text-muted" style="font-size:0.7rem;">
+                        <i class="bi bi-cpu me-1"></i>{{ h.warnings|first }}
+                    </div>
+                </div>
+                {% endwith %}
+
+                <div class="mt-auto pt-2 border-top border-secondary border-opacity-25 d-flex gap-1">
+                    <a class="btn btn-primary btn-xs flex-grow-1" href="{% url 'accounts:customer_book_appointment' %}"><i class="bi bi-calendar-plus me-1"></i>Book</a>
+                    <a class="btn btn-outline-info btn-xs flex-grow-1" href="{% url 'accounts:customer_request_estimate' %}"><i class="bi bi-file-earmark-plus me-1"></i>Quote</a>
+                    <a class="btn btn-outline-warning btn-xs flex-grow-1" href="{% url 'accounts:customer_request_job' %}"><i class="bi bi-wrench me-1"></i>Repair</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card app-card text-center py-5 text-muted">
+                <i class="bi bi-car-front fs-1 mb-2"></i>
+                <div>No vehicles registered under your profile yet.</div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

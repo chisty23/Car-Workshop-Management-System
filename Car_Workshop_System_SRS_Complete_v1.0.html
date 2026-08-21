@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car Workshop Management System - Software Requirements Specification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0f172a;
+    --primary-light: #1e293b;
+    --accent: #1e3a8a;
+    --accent-blue: #0284c7;
+    --bg-page: #f8fafc;
+    --bg-card: #ffffff;
+    --border: #e2e8f0;
+    --border-dark: #cbd5e1;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --table-header: #0f172a;
+    --table-header-alt: #1e3a8a;
+    --table-zebra: #f8fafc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-page);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 14px;
+    padding: 0;
+  }
+
+  .no-print-bar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  .no-print-bar .title {
+    font-weight: 700;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    background: #0284c7;
+    color: #fff;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: #0369a1; }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid #475569;
+    color: #f1f5f9;
+  }
+  .btn-outline:hover {
+    background: #1e293b;
+    color: #fff;
+  }
+
+  .document-container {
+    max-width: 960px;
+    margin: 30px auto;
+    background: var(--bg-card);
+    padding: 60px 70px;
+    border-radius: 12px;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.06);
+    border: 1px solid var(--border);
+  }
+
+  .cover-page {
+    min-height: 800px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 60px 20px;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 50px;
+    page-break-after: always;
+  }
+
+  .cover-page .proj-title {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 12px;
+    letter-spacing: -0.5px;
+  }
+
+  .cover-page .doc-type {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 40px;
+  }
+
+  .cover-meta-box {
+    background: #f1f5f9;
+    border: 1px solid var(--border-dark);
+    border-radius: 8px;
+    padding: 24px 40px;
+    text-align: left;
+    margin: 30px 0;
+    width: 100%;
+    max-width: 480px;
+    font-size: 14px;
+  }
+
+  .cover-meta-box div {
+    margin-bottom: 8px;
+  }
+  .cover-meta-box strong {
+    color: var(--primary);
+    display: inline-block;
+    width: 130px;
+  }
+
+  h1.section-h1 {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+    padding-bottom: 6px;
+    margin-top: 48px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    page-break-after: avoid;
+  }
+
+  h2.section-h2 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-top: 28px;
+    margin-bottom: 12px;
+    page-break-after: avoid;
+  }
+
+  h3.section-h3 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--primary-light);
+    margin-top: 20px;
+    margin-bottom: 8px;
+    page-break-after: avoid;
+  }
+
+  p {
+    margin-bottom: 12px;
+    color: #334155;
+    text-align: justify;
+  }
+
+  ul, ol {
+    margin-left: 24px;
+    margin-bottom: 14px;
+    color: #334155;
+  }
+
+  li {
+    margin-bottom: 6px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px 0;
+    font-size: 13px;
+    page-break-inside: avoid;
+  }
+
+  table, th, td {
+    border: 1px solid var(--border-dark);
+  }
+
+  th {
+    background: var(--table-header);
+    color: #ffffff;
+    font-weight: 600;
+    padding: 10px 12px;
+    text-align: left;
+  }
+
+  th.alt {
+    background: var(--table-header-alt);
+  }
+
+  td {
+    padding: 8px 12px;
+    vertical-align: top;
+    color: #1e293b;
+  }
+
+  tr:nth-child(even) td {
+    background: var(--table-zebra);
+  }
+
+  .uc-card {
+    background: #ffffff;
+    border: 1px solid var(--border-dark);
+    border-radius: 8px;
+    margin-bottom: 35px;
+    overflow: hidden;
+    page-break-inside: avoid;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+  }
+
+  .uc-header {
+    background: #0f172a;
+    color: #ffffff;
+    padding: 12px 18px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .uc-meta-table {
+    margin: 0;
+    border: none;
+  }
+  .uc-meta-table td {
+    border: 1px solid #e2e8f0;
+  }
+  .uc-meta-table td.label {
+    width: 160px;
+    font-weight: 600;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+
+  .code-block {
+    background: #0f172a;
+    color: #38bdf8;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 14px 18px;
+    border-radius: 6px;
+    margin: 14px 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+
+  .note-box {
+    background: #eff6ff;
+    border-left: 4px solid #0284c7;
+    padding: 12px 16px;
+    margin: 16px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: #1e40af;
+  }
+
+  .toc-list {
+    list-style: none;
+    margin-left: 0;
+    padding: 0;
+  }
+  .toc-list li {
+    padding: 4px 0;
+    border-bottom: 1px dotted #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+  }
+  .toc-list a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .toc-list a:hover {
+    text-decoration: underline;
+  }
+
+  .page-break {
+    page-break-after: always;
+    margin-top: 40px;
+  }
+
+  @media print {
+    .no-print-bar { display: none; }
+    body { background: #ffffff; font-size: 11pt; }
+    .document-container {
+      max-width: 100%;
+      margin: 0;
+      padding: 0;
+      border: none;
+      box-shadow: none;
+    }
+    .cover-page {
+      min-height: 90vh;
+      border-bottom: none;
+    }
+    .page-break { page-break-after: always; }
+    h1.section-h1 { margin-top: 30px; font-size: 16pt; }
+    h2.section-h2 { font-size: 13pt; }
+    h3.section-h3 { font-size: 11pt; }
+    th { background: #1e293b !important; color: #fff !important; -webkit-print-color-adjust: exact; }
+    tr:nth-child(even) td { background: #f8fafc !important; -webkit-print-color-adjust: exact; }
+    .code-block { background: #1e293b !important; color: #38bdf8 !important; -webkit-print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="no-print-bar">
+  <div class="title">
+    <span>🚗 Car Workshop Management System (CWMS) — SRS v1.0</span>
+  </div>
+  <div style="display: flex; gap: 12px;">
+    <button class="btn" onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <a href="Car_Workshop_System_SRS_Complete_v1.0.pdf" class="btn btn-outline" download>📥 Download PDF</a>
+    <a href="Car_Workshop_System_SRS_Complete_v1.0.docx" class="btn btn-outline" download>📥 Download Word (.docx)</a>
+    <a href="SRS_Document.md" class="btn btn-outline" download>📥 Download Markdown</a>
+  </div>
+</div>
+
+<div class="document-container">
+
+<!-- COVER PAGE -->
+<div class="cover-page">
+  <div class="proj-title">Car Workshop Management System (CWMS)</div>
+  <div class="doc-type">Software Requirements Specification</div>
+  
+  <div class="cover-meta-box">
+    <div><strong>Version:</strong> 1.0 (Approved Baseline)</div>
+    <div><strong>Status:</strong> Approved</div>
+    <div><strong>Prepared by:</strong> Lead Systems Architect & Directorate</div>
+    <div><strong>Position:</strong> Principal Software Engineering Team</div>
+    <div><strong>Organization:</strong> Automotive Solutions Ltd.</div>
+    <div><strong>Creation Date:</strong> August 20, 2026</div>
+    <div><strong>Standard:</strong> IEEE Std 830-1998 / ISO 29148:2018</div>
+  </div>
+</div>
+
+<!-- REVISION HISTORY -->
+<h1 class="section-h1" id="revision-history">Revision History</h1>
+<table>
+  <thead>
+    <tr>
+      <th>Author / Role</th>
+      <th>Date</th>
+      <th>Reason For Changes</th>
+      <th>Version</th>
+      <th>Date of Approval</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Lead Systems Architect</td><td>2026-08-01</td><td>Initial Draft Baseline, Core Operational Scope, and Domain Architecture</td><td>0.1</td><td>2026-08-02</td></tr>    <tr><td>Senior Requirements Engineer</td><td>2026-08-06</td><td>Added Express Vehicle Intake, Bay Dispatch, and Multi-Point Inspection Checklists</td><td>0.3</td><td>2026-08-07</td></tr>    <tr><td>Lead Database Architect</td><td>2026-08-10</td><td>Formalized PostgreSQL Data Dictionaries, Atomic F() Stock Movements, and Constraints</td><td>0.5</td><td>2026-08-11</td></tr>    <tr><td>AI / ML Solutions Engineer</td><td>2026-08-14</td><td>Integrated RAG Knowledge Pipeline, Vector Embeddings, and Chatbot Intent Retrieval</td><td>0.7</td><td>2026-08-15</td></tr>    <tr><td>Financial Systems Analyst</td><td>2026-08-17</td><td>Added Quotation Approval, Tax Invoice Generation, and Payment Reconciliation Workflows</td><td>0.9</td><td>2026-08-18</td></tr>    <tr><td>Product Owner &amp; QA Lead</td><td>2026-08-20</td><td>Comprehensive 40+ Page Review, Traceability Verification, and Baseline Approval</td><td>1.0</td><td>2026-08-20</td></tr>  </tbody>
+</table>
+
+<!-- TABLE OF CONTENTS -->
+<h1 class="section-h1" id="toc">Table of Contents</h1>
+<ul class="toc-list">
+  <li><a href="#sec-1">1. Introduction</a> <span>Page 4</span></li>
+  <li><a href="#sec-1-1">&nbsp;&nbsp;&nbsp;&nbsp;1.1 Purpose</a> <span>Page 4</span></li>
+  <li><a href="#sec-1-2">&nbsp;&nbsp;&nbsp;&nbsp;1.2 Document Conventions</a> <span>Page 4</span></li>
+  <li><a href="#sec-1-3">&nbsp;&nbsp;&nbsp;&nbsp;1.3 Intended Audience and Reading Suggestions</a> <span>Page 4</span></li>
+  <li><a href="#sec-1-4">&nbsp;&nbsp;&nbsp;&nbsp;1.4 Product Scope</a> <span>Page 4</span></li>
+  <li><a href="#sec-1-5">&nbsp;&nbsp;&nbsp;&nbsp;1.5 References</a> <span>Page 5</span></li>
+  <li><a href="#sec-2">2. Overall Description</a> <span>Page 5</span></li>
+  <li><a href="#sec-2-1">&nbsp;&nbsp;&nbsp;&nbsp;2.1 Product Perspective & Functions</a> <span>Page 5</span></li>
+  <li><a href="#sec-2-2">&nbsp;&nbsp;&nbsp;&nbsp;2.2 User Classes and Characteristics</a> <span>Page 5</span></li>
+  <li><a href="#sec-2-3">&nbsp;&nbsp;&nbsp;&nbsp;2.3 Operating Environment</a> <span>Page 6</span></li>
+  <li><a href="#sec-2-4">&nbsp;&nbsp;&nbsp;&nbsp;2.4 Design and Implementation Constraints</a> <span>Page 6</span></li>
+  <li><a href="#sec-2-5">&nbsp;&nbsp;&nbsp;&nbsp;2.5 User Documentation</a> <span>Page 6</span></li>
+  <li><a href="#sec-2-6">&nbsp;&nbsp;&nbsp;&nbsp;2.6 Assumptions and Dependencies</a> <span>Page 7</span></li>
+  <li><a href="#sec-3">3. External Interface Requirements</a> <span>Page 7</span></li>
+  <li><a href="#sec-3-1">&nbsp;&nbsp;&nbsp;&nbsp;3.1 User Interfaces & Hardware Interfaces</a> <span>Page 7</span></li>
+  <li><a href="#sec-3-2">&nbsp;&nbsp;&nbsp;&nbsp;3.2 Software Interfaces & Communications Interfaces</a> <span>Page 8</span></li>
+  <li><a href="#sec-4">4. Domain Model</a> <span>Page 8</span></li>
+  <li><a href="#sec-5">5. System Features (Detailed Use Cases)</a> <span>Page 8</span></li>
+  <li><a href="#sec-6">6. Other Nonfunctional Requirements</a> <span>Page 11</span></li>
+  <li><a href="#sec-6-1">&nbsp;&nbsp;&nbsp;&nbsp;6.1 Performance Requirements</a> <span>Page 11</span></li>
+  <li><a href="#sec-6-2">&nbsp;&nbsp;&nbsp;&nbsp;6.2 Safety Requirements</a> <span>Page 11</span></li>
+  <li><a href="#sec-6-3">&nbsp;&nbsp;&nbsp;&nbsp;6.3 Security Requirements</a> <span>Page 11</span></li>
+  <li><a href="#sec-6-4">&nbsp;&nbsp;&nbsp;&nbsp;6.4 Software Quality Attributes</a> <span>Page 11</span></li>
+  <li><a href="#sec-7">7. Other Requirements</a> <span>Page 12</span></li>
+  <li><a href="#sec-app-a">Appendix A: Glossary</a> <span>Page 12</span></li>
+  <li><a href="#sec-app-b">Appendix B: Analysis Models</a> <span>Page 12</span></li>
+  <li><a href="#sec-app-c">Appendix C: Interface Examples</a> <span>Page 13</span></li>
+  <li><a href="#sec-app-d">Appendix D: To Be Determined List</a> <span>Page 14</span></li>
+</ul>
+
+<div class="page-break"></div>
+
+<!-- SECTION 1: INTRODUCTION -->
+<h1 class="section-h1" id="sec-1">1. Introduction</h1>
+
+<h2 class="section-h2" id="sec-1-1">1.1 Purpose</h2>
+<p>This Software Requirements Specification (SRS) document defines the complete functional, non-functional, domain data model, and interface requirements for the <strong>Car Workshop Management System (CWMS) v1.0</strong>. The system encompasses end-to-end digital workshop operations including customer intake, vehicle profiling, appointment scheduling, digital multi-point inspections, job card tracking, parts inventory ledger, quotations and billing, business analytics, and an integrated RAG-powered AI assistant.</p>
+
+<h2 class="section-h2" id="sec-1-2">1.2 Document Conventions</h2>
+<p>This document adheres to the <strong>IEEE Std 830-1998</strong> standard structure. Requirement priority levels are indicated using standard RFC 2119 keywords: <strong>SHALL</strong> (mandatory core requirement), <strong>SHOULD</strong> (high priority recommendation), and <strong>MAY</strong> (optional extension). System identifiers follow standardized conventions: <code>UC-xx</code> for Use Cases, <code>BR-xx</code> for Business Rules, <code>NFR-xx</code> for Non-Functional Requirements, and <code>AF-xx</code> for Alternate Flows.</p>
+
+<h2 class="section-h2" id="sec-1-3">1.3 Intended Audience and Reading Suggestions</h2>
+<p>This specification serves as the formal baseline for developers, project managers, quality assurance testers, workshop managers, and executive stakeholders. The suggested reading sequence begins with the Overview in Section 2, followed by specific Use Cases in Section 5 and Interface Requirements in Section 3.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 80px;">ID</th>
+      <th style="width: 200px;">Stakeholder</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>S-01</strong></td><td><strong>Workshop Managing Director</strong></td><td>Strategic oversight, business revenue targets, gross margin reports, executive KPI dashboards, and high-level ROI monitoring.</td></tr>    <tr><td><strong>S-02</strong></td><td><strong>Workshop Floor Manager</strong></td><td>Day-to-day workshop coordination, job card dispatching, mechanic workbench balancing, estimate approvals, and bay management.</td></tr>    <tr><td><strong>S-03</strong></td><td><strong>Service Advisor / Receptionist</strong></td><td>Customer greeting, express vehicle intake, phone/online appointment triage, repair status updates, invoice creation, and payment collection.</td></tr>    <tr><td><strong>S-04</strong></td><td><strong>Senior Diagnostic Technician</strong></td><td>Technical vehicle diagnostic teardown, multi-point health audits, OBD-II code logging, and specialized component repair.</td></tr>    <tr><td><strong>S-05</strong></td><td><strong>Junior Technician / Mechanic</strong></td><td>Routine periodic servicing, fluid flushes, brake pad replacement, tyre balancing, and work execution logging.</td></tr>    <tr><td><strong>S-06</strong></td><td><strong>Inventory / Parts Storekeeper</strong></td><td>Spare parts warehouse procurement, stock movement ledger logging, vendor PO receiving, and minimum reorder alert management.</td></tr>    <tr><td><strong>S-07</strong></td><td><strong>Finance Officer / Accountant</strong></td><td>Tax/VAT compliance, payment reconciliation, accounts receivable, voided invoice auditing, and revenue ledger exports.</td></tr>    <tr><td><strong>S-08</strong></td><td><strong>Vehicle Owner (Customer)</strong></td><td>Self-service online appointment booking, digital cost estimate review and approval, live repair progress tracking, and receipt downloads.</td></tr>    <tr><td><strong>S-09</strong></td><td><strong>Software Development Team</strong></td><td>Implementation of Django MVT apps, REST API endpoints, PostgreSQL schema optimizations, and RAG AI embedding sync signals.</td></tr>    <tr><td><strong>S-10</strong></td><td><strong>Quality Assurance &amp; Test Team</strong></td><td>Test case design, automated boundary validation, load testing, security vulnerability auditing, and UAT compliance verification.</td></tr>  </tbody>
+</table>
+
+<h2 class="section-h2" id="sec-1-4">1.4 Product Scope</h2>
+<p>CWMS is a centralized, web-based automotive repair and workshop resource planning application. It replaces fragmented paper job tickets, manual spreadsheets, and disconnected stock registers with a unified, high-reliability system. The scope delivers:
+<ul>
+  <li><strong>Digital Vehicle Check-In & Service Booking:</strong> Express intake with customer appointment queuing.</li>
+  <li><strong>Job Card State Machine:</strong> Real-time workflow from pending to completed, delivered, or cancelled with immutable status auditing.</li>
+  <li><strong>Automated Inventory Control:</strong> Atomic decrement of spare parts upon work order completion using database F() expressions.</li>
+  <li><strong>Customer Transparency Portal:</strong> Self-service digital quotation review, live progress steppers, and tax invoice downloads.</li>
+  <li><strong>AI RAG Knowledge Assistant:</strong> Real-time domain retrieval powered by vector embeddings over workshop database records.</li>
+</ul>
+</p>
+
+<h2 class="section-h2" id="sec-1-5">1.5 References</h2>
+<ol>
+  <li>IEEE Std 830-1998: IEEE Recommended Practice for Software Requirements Specifications.</li>
+  <li>ISO/IEC/IEEE 29148:2018: Systems and software engineering — Life cycle processes — Requirements engineering.</li>
+  <li>Django Software Foundation: Django 6.0 Web Framework Official Documentation (2026).</li>
+  <li>PostgreSQL Global Development Group: PostgreSQL 16 Concurrency, MVCC & Transaction Isolation Manual.</li>
+  <li>OWASP Foundation: OWASP Top 10 Web Application Security Risks (2025/2026 Edition).</li>
+</ol>
+
+<div class="page-break"></div>
+
+<!-- SECTION 2: OVERALL DESCRIPTION -->
+<h1 class="section-h1" id="sec-2">2. Overall Description</h1>
+
+<h2 class="section-h2" id="sec-2-1">2.1 Product Perspective</h2>
+<p>The Car Workshop Management System is a self-contained, enterprise web application running within a modern Python/Django MVT architecture backed by a PostgreSQL relational database. It integrates with external AI LLM providers (OpenAI / OpenRouter API) for conversational intelligence and optional Google News RSS feeds for real-time automotive market updates.</p>
+
+<h3 class="section-h3">Product Functions Summary</h3>
+<ul>
+  <li><strong>User Authentication & RBAC:</strong> Granular role-based access control (Admin, Manager, Receptionist, Mechanic, Customer).</li>
+  <li><strong>Customer & Vehicle Management:</strong> Comprehensive profiles linking multi-vehicle fleets to single customer accounts.</li>
+  <li><strong>Appointment & Express Intake:</strong> Online booking and reception triage converted directly into active job cards.</li>
+  <li><strong>Job Card & Inspection Engine:</strong> Complete lifecycle tracking with digital multi-point inspection checklists.</li>
+  <li><strong>Inventory & Stock Movement:</strong> Real-time inventory tracking with reorder thresholds and atomic movement logs.</li>
+  <li><strong>Quotations, Billing & Invoicing:</strong> Auto-calculated tax invoices, line items, and payment reconciliation.</li>
+  <li><strong>Executive Analytics & Reporting:</strong> Monthly revenue, profit margins, mechanic productivity, and trend charts.</li>
+  <li><strong>RAG AI Assistant:</strong> Context-aware conversational assistant trained dynamically on workshop entity records.</li>
+</ul>
+
+<h2 class="section-h2" id="sec-2-2">2.2 User Classes and Characteristics</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 80px;">ID</th>
+      <th style="width: 220px;">User classes</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>U-01</strong></td><td><strong>System Administrator</strong></td><td>Superuser with full architectural authority. Configures database connections, manages user accounts and roles, monitors system audit logs, configures environment variables, executes disaster recovery backups, and manages RAG vector index rebuilds. Frequency: Daily administrative checks.</td></tr>    <tr><td><strong>U-02</strong></td><td><strong>Workshop Manager</strong></td><td>Operational leader with elevated operational and financial permissions. Assigns incoming job cards to technicians, reallocates service bays, reviews and authorizes high-value cost quotations, overrides parts requisitions, and inspects monthly profit/loss reports. Frequency: Continuous daily usage.</td></tr>    <tr><td><strong>U-03</strong></td><td><strong>Receptionist / Service Advisor</strong></td><td>Front-desk operative managing client interactions. Onboards new customers, registers vehicle profiles, schedules appointments, performs express check-in, initiates draft job cards, compiles invoices, receives payments (cash, card, mobile wallet), and issues tax receipts. Frequency: High-frequency daily usage.</td></tr>    <tr><td><strong>U-04</strong></td><td><strong>Mechanic / Technician</strong></td><td>Workshop floor operative focused on vehicle maintenance. Accesses dedicated workbench interface, fills multi-point digital inspection forms, logs actual labor hours, records diagnostic findings, and requests spare parts from warehouse stock. Frequency: Continuous shop-floor tablet usage.</td></tr>    <tr><td><strong>U-05</strong></td><td><strong>Inventory Manager / Storekeeper</strong></td><td>Parts logistics officer. Tracks physical warehouse inventory, logs supplier deliveries (Stock In), records job card part disbursements (Stock Out), conducts manual stock count adjustments, sets safety stock thresholds, and monitors unit procurement costs. Frequency: Regular daily usage.</td></tr>    <tr><td><strong>U-06</strong></td><td><strong>Authenticated Customer</strong></td><td>External vehicle owner using self-service portal. Views owned vehicle profiles, schedules appointments, inspects real-time repair progress steppers, reviews itemized cost estimates (approving or rejecting line items), and downloads historical PDF invoices. Frequency: Periodic / as needed per service visit.</td></tr>  </tbody>
+</table>
+
+<h2 class="section-h2" id="sec-2-3">2.3 Operating Environment</h2>
+<p>CWMS operates under the following hardware, operating system, and network specifications:
+<ul>
+  <li><strong>Server Platform:</strong> Linux Ubuntu 22.04 / 24.04 LTS or Windows Server 2022 / 2025.</li>
+  <li><strong>Runtime & Web Server:</strong> Python 3.11 / 3.12+, Django 6.0+, Gunicorn/Uvicorn with Nginx reverse proxy.</li>
+  <li><strong>Database Management System:</strong> PostgreSQL 15 / 16 (Production) with ACID-compliant relational schemas.</li>
+  <li><strong>Client Environment:</strong> Modern Chromium-based browsers (Chrome, Edge 110+), Mozilla Firefox 115+, Safari 16+.</li>
+  <li><strong>Shop Floor Hardware:</strong> 10-inch ruggedized Android / iPad tablets for mechanics and desktop terminals for service receptionists.</li>
+</ul>
+</p>
+
+<h2 class="section-h2" id="sec-2-4">2.4 Design and Implementation Constraints</h2>
+<ul>
+  <li><strong>Specific Technologies:</strong> Python, Django 6.0, Django REST Framework, PostgreSQL, Bootstrap 5, Chart.js.</li>
+  <li><strong>Hardware Limitations:</strong> Server must operate efficiently on a minimum of 2 vCPUs and 4GB RAM for up to 100 concurrent workshop users.</li>
+  <li><strong>Binding Agreements & Development Standards:</strong> Adherence to IEEE 830-1998, PEP 8 Python code styling, and Django secure coding best practices.</li>
+  <li><strong>Restrictions Imposed by Business Rules:</strong> Invoices linked to completed job cards cannot be deleted once paid; inventory decrements require atomic isolation.</li>
+  <li><strong>Interfaces to Other Applications:</strong> External REST APIs for LLM generation (OpenAI / OpenRouter) and Google News RSS feeds.</li>
+  <li><strong>Standard Data Exchange Format:</strong> JSON for REST endpoints, CSV for report exports, and PDF for customer receipts.</li>
+  <li><strong>Design Conventions & Standards:</strong> Dark theme with glassmorphism UI tokens, responsive CSS grid, and semantic HTML5.</li>
+  <li><strong>Language Requirements:</strong> Application UI and generated documents are in English; backend codebase uses Python 3.</li>
+  <li><strong>Communications Protocols:</strong> HTTPS (TLS 1.3) required for all client-server communications; WSS for real-time notifications.</li>
+  <li><strong>Security Considerations:</strong> OWASP Top 10 compliance, CSRF token validation on all POST requests, and PBKDF2 password hashing.</li>
+</ul>
+
+<h2 class="section-h2" id="sec-2-5">2.5 User Documentation</h2>
+<p>The delivered software package includes:
+<ol>
+  <li><strong>Workshop Administrator & Manager Guide:</strong> System setup, user account provisioning, role mapping, and database maintenance.</li>
+  <li><strong>Receptionist & Service Advisor Quick-Start:</strong> Customer onboarding, appointment booking, express check-in, and billing workflows.</li>
+  <li><strong>Mechanic Workbench User Manual:</strong> Shop floor tablet navigation, multi-point inspection entry, and parts requisitions.</li>
+  <li><strong>API & Database Data Dictionary:</strong> Detailed technical schema specification and REST API endpoint catalog.</li>
+</ol>
+</p>
+
+<h2 class="section-h2" id="sec-2-6">2.6 Assumptions and Dependencies</h2>
+<ul>
+  <li><strong>Network Availability:</strong> Workshop locations maintain stable broadband Internet connectivity (minimum 10 Mbps).</li>
+  <li><strong>Third-Party AI Uptime:</strong> RAG Chatbot features depend on OpenAI / OpenRouter API availability.</li>
+  <li><strong>Data Backup Infrastructure:</strong> Automated daily PostgreSQL pg_dump backups are executed to an offsite secure storage bucket.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<!-- SECTION 3: EXTERNAL INTERFACE REQUIREMENTS -->
+<h1 class="section-h1" id="sec-3">3. External Interface Requirements</h1>
+
+<h2 class="section-h2" id="sec-3-1">3.1 User Interfaces</h2>
+<p>The CWMS UI employs a modern dark theme with glassmorphism visual styling, responsive sidebar navigation, and role-tailored dashboards. Standard UI conventions include:
+<ul>
+  <li><strong>App-Shell Navigation:</strong> Fixed left sidebar with collapsible navigation links grouped by operational domain.</li>
+  <li><strong>Interactive Data Tables:</strong> Real-time search filters, pagination controls, status badges, and quick-action icon dropdowns.</li>
+  <li><strong>Diagnostic Modals:</strong> Fast-entry modals for adding parts, updating job statuses, and approving quotations.</li>
+  <li><strong>Visual Progress Steppers:</strong> Multi-stage visual steppers displaying real-time repair progress for customer portals.</li>
+</ul>
+</p>
+
+<h3 class="section-h3">Hardware Interfaces</h3>
+<p>The system interfaces with standard office laser printers for PDF invoice generation, receipt slip thermal printers, barcode/QR scanners for inventory parts intake, and shop-floor diagnostic OBD-II readers via manual diagnostic code entry.</p>
+
+<h2 class="section-h2" id="sec-3-2">3.2 Software Interfaces</h2>
+<ul>
+  <li><strong>PostgreSQL Database Engine:</strong> Port 5432 with connection pooling (django.db.backends.postgresql).</li>
+  <li><strong>OpenAI / OpenRouter API:</strong> HTTPS REST interface (POST /v1/chat/completions) with Bearer token authentication.</li>
+  <li><strong>Google News RSS Feed:</strong> HTTPS XML endpoint fetched via cached background workers with 15-minute TTL.</li>
+</ul>
+
+<h3 class="section-h3">Communications Interfaces</h3>
+<p>All client-server communications use HTTPS over port 443 with TLS 1.3 encryption. REST API endpoints exchange standard JSON payloads. Asynchronous chat requests are handled via Fetch API with JSON responses.</p>
+
+<div class="page-break"></div>
+
+<!-- SECTION 4: DOMAIN MODEL -->
+<h1 class="section-h1" id="sec-4">4. Domain Model</h1>
+<p>The Car Workshop Management System domain model comprises 15 relational entities organized into core functional modules: Authentication, Customers & Fleets, Operations (Appointments & Job Cards), Technical Auditing (Inspections), Logistics (Inventory & Stock), and Finance (Estimates & Invoices).</p>
+
+<div class="code-block">
++--------------------+        +--------------------+        +--------------------+
+|      Customer      | 1    * |      Vehicle       | 1    * |    Appointment     |
+|--------------------|--------|--------------------|--------|--------------------|
+| id: PK             |        | id: PK             |        | id: PK             |
+| full_name: Varchar |        | customer_id: FK    |        | appointment_no: Str|
+| phone_number: Str  |        | plate_number: Str  |        | scheduled_date: Dt |
+| email: Varchar     |        | brand: Varchar     |        | status: Enum       |
++--------------------+        +--------------------+        +--------------------+
+          |                              |
+          |                              | 1
+          |                              |
+          |                      +--------------------+        +--------------------+
+          |                      |      JobCard       | 1    1 |     Inspection     |
+          +--------------------->|--------------------|--------|--------------------|
+          | 1                  * | id: PK             |        | id: PK             |
+          |                      | job_number: Str    |        | job_card_id: FK/1-1|
+          |                      | vehicle_id: FK     |        | brake_condition:Str|
+          |                      | mechanic_id: FK    |        | tyre_tread_depth:St|
+          |                      | status: Enum       |        | overall_health: Str|
+          |                      +--------------------+        +--------------------+
+          |                                | 1
+          |                                |
+          |                      +--------------------+        +--------------------+
+          |                      |      Invoice       | 1    * |    InvoiceLine     |
+          +--------------------->|--------------------|--------|--------------------|
+            1                  * | id: PK             |        | id: PK             |
+                                 | invoice_number: Str|        | invoice_id: FK     |
+                                 | job_card_id: FK/1-1|        | line_type: Enum    |
+                                 | total_amount: Dec  |        | line_total: Decimal|
+                                 +--------------------+        +--------------------+
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 5: SYSTEM FEATURES (USE CASES) -->
+<h1 class="section-h1" id="sec-5">5. System Features (Detailed Use Cases)</h1>
+
+<div class="uc-card" id="uc-01">
+  <div class="uc-header">UC-01: User Authentication, Session Security &amp; Role-Based Dashboard Routing</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>User Authentication, Session Security &amp; Role-Based Dashboard Routing. Detailed business process for All System Users (Staff and Customers).</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>User navigates to login portal and submits authentication credentials.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>User account exists and is marked &#x27;is_active = True&#x27; in database.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>User enters username/email and password on the login screen.</td>
+        <td>System validates input format and enforces rate-limiting throttle checks.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>User clicks [Sign In].</td>
+        <td>System securely hashes input password and matches against stored PBKDF2-SHA256 hash in User table.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>System establishes authenticated session with secure HTTP-only cookie.</td>
+        <td>System inspects the user&#x27;s role field (admin, manager, receptionist, mechanic, customer).</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>System evaluates role permission matrix.</td>
+        <td>System redirects user to their dedicated role-tailored dashboard (e.g. Mechanic Workbench, Customer Portal, Reception Desk).</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Secure session created; user redirected to role-appropriate workspace dashboard.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Invalid password entered -&gt; System displays generic error &#x27;Invalid credentials&#x27; and increments failed attempt counter.
+AF-02: Account deactivated (is_active=False) -&gt; System blocks login with message &#x27;Your account is suspended. Contact Administrator.&#x27;
+AF-03: User role is &#x27;customer&#x27; -&gt; System verifies linked Customer profile before loading portal.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-01: Passwords must be at least 8 characters with alphanumeric and special characters.
+BR-02: 5 consecutive failed logins trigger a 15-minute temporary IP lockout.
+BR-03: Plaintext passwords are never stored or logged.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-02">
+  <div class="uc-header">UC-02: Customer Profile Lifecycle &amp; Historical Fleet Management</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Customer Profile Lifecycle &amp; Historical Fleet Management. Detailed business process for Receptionist, Workshop Manager, Administrator.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>A new customer engages the workshop or an existing client requests contact updates.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Staff user is authenticated with receptionist, manager, or admin permissions.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>User accesses Customer Management directory (/customers/) and clicks [Add New Customer].</td>
+        <td>System renders CustomerForm with full_name, phone_number, email, and address fields.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>User inputs client details and submits.</td>
+        <td>System validates phone number format and email uniqueness.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>System persists Customer record.</td>
+        <td>System creates customer profile, initializes empty vehicle list, and displays Customer Detail view with complete historical service timeline.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Customer profile is persisted with unique primary key; ready for vehicle associations.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Customer already exists with matching phone number -&gt; System prompts &#x27;Customer with this phone number exists&#x27; and offers link to view existing profile.
+AF-02: Customer updates residential address -&gt; System updates record and reflects change on all future invoices.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-04: Customer phone number must be unique across active accounts.
+BR-05: Deleting a customer is soft-restricted if active job cards or unpaid invoices exist.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-03">
+  <div class="uc-header">UC-03: Vehicle Registration, VIN Decoding &amp; Profile Management</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Vehicle Registration, VIN Decoding &amp; Profile Management. Detailed business process for Receptionist, Workshop Manager.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>A customer registers a newly purchased or serviced vehicle at the workshop.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Customer profile already exists in the system.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>User clicks [Add Vehicle] on Customer Detail page or navigates to /vehicles/create/.</td>
+        <td>System displays VehicleForm with customer FK, plate number, brand, model, year, VIN, engine number, color, fuel type, and notes.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>User enters vehicle registration plate number (e.g. &#x27;DHK-METRO-GA-11-2233&#x27;) and 17-character VIN.</td>
+        <td>System checks registration number uniqueness across the entire vehicle database.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>User selects fuel type (Petrol, Diesel, Hybrid, Electric, CNG/LPG) and inputs engine serial.</td>
+        <td>System validates manufacture year (1950 &lt;= year &lt;= Current Year + 1).</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>User submits the form.</td>
+        <td>System saves Vehicle record linked to Customer and redirects to Vehicle Overview timeline.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Vehicle record created and permanently linked to customer; ready for appointment booking and job card dispatch.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Registration number already registered to another customer -&gt; System displays &#x27;Vehicle with this registration number is already registered&#x27; and requires manager override.
+AF-02: VIN format is incomplete -&gt; System flags warning but allows manual continuation if historic vehicle.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-06: Vehicle registration number must be unique across all active database records.
+BR-07: Vehicle must belong to exactly one customer at any given point in time.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-04">
+  <div class="uc-header">UC-04: Service Appointment Booking &amp; Dynamic Calendar Scheduling</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Service Appointment Booking &amp; Dynamic Calendar Scheduling. Detailed business process for Customer (via Portal), Receptionist, Service Advisor.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Customer requests scheduled maintenance via web portal or calls service desk.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Customer and Vehicle records exist; user authenticated.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>User opens Appointment booking form (/appointments/create/).</td>
+        <td>System renders appointment datepicker, time slot selector, reason textarea, and vehicle dropdown.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>User selects Customer, Vehicle, desired service date/time, and describes reason for visit.</td>
+        <td>System validates that the requested time slot is during operational hours and has open workshop capacity.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>Receptionist optionally assigns a preferred mechanic and service bay.</td>
+        <td>System computes appointment conflict matrix across all active technicians.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>User clicks [Confirm Appointment].</td>
+        <td>System generates unique appointment_number (e.g. APT-20260820-0042), sets status to &#x27;scheduled&#x27;, and logs booking timestamp.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Appointment created in &#x27;scheduled&#x27; state; visible on front-desk appointment calendar and customer portal.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Requested time slot is fully booked -&gt; System suggests alternative available time slots on the same date.
+AF-02: Customer cancels appointment online -&gt; System prompts for reason, updates status to &#x27;cancelled&#x27;, and frees workshop capacity.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-08: Appointments must be booked at least 2 hours in advance.
+BR-09: A vehicle cannot have two simultaneous non-cancelled appointments.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-05">
+  <div class="uc-header">UC-05: Express Vehicle Intake &amp; Workshop Bay Reception Check-In</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Express Vehicle Intake &amp; Workshop Bay Reception Check-In. Detailed business process for Receptionist, Service Advisor.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Vehicle physically arrives at the workshop intake gate.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Vehicle is present on workshop premises; Receptionist is logged in.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Receptionist opens Express Intake form (/accounts/express-intake/) or locates scheduled Appointment in Today&#x27;s Queue.</td>
+        <td>System displays unified fast-track check-in screen.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>Receptionist enters or verifies customer phone number, vehicle plate, current complaint, and assigns service bay.</td>
+        <td>System checks if customer/vehicle exists; if not, automatically instantiates them in one atomic transaction.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>Receptionist selects assigned mechanic and clicks [Check-In &amp; Create Job Card].</td>
+        <td>System updates Appointment status to &#x27;checked_in&#x27;, generates sequential JobCard (JOB-YYYYMM-XXXX), and initializes JobCardStatusLog.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>System prints thermal vehicle intake tag.</td>
+        <td>Tag contains Job Number, QR code, Customer Name, and Bay Number to attach to vehicle windshield.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Vehicle checked into workshop floor; draft Job Card initialized in &#x27;pending&#x27; status.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Vehicle is walk-in without prior appointment -&gt; System executes inline creation of Customer, Vehicle, and JobCard simultaneously.
+AF-02: Bay is currently occupied -&gt; System permits assignment to &#x27;Unassigned&#x27; or &#x27;Fast Service Bay&#x27;.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-10: Intake timestamp is permanently recorded in UTC and displayed in Asia/Dhaka local timezone.
+BR-11: Intake cannot proceed without capturing at least one initial complaint description.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-06">
+  <div class="uc-header">UC-06: Job Card Creation, Service Selection &amp; Technician Allocation</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Job Card Creation, Service Selection &amp; Technician Allocation. Detailed business process for Workshop Floor Manager, Receptionist.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Vehicle intake completed and repair plan needs formalization.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Vehicle checked in; staff user has manager/receptionist permissions.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>User opens Job Card Form (/jobcards/create/) and selects Customer.</td>
+        <td>System dynamically filters Vehicle dropdown to only display vehicles owned by that customer via AJAX.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>User selects Vehicle, assigns Certified Mechanic, selects Bay Number, and checks required catalog Services.</td>
+        <td>System calculates cumulative baseline labor charges and estimated completion delivery date.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>User enters detailed Customer Complaint, preliminary Technical Diagnosis, and initial Estimated Cost.</td>
+        <td>System validates that estimated delivery date is &gt;= current date.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>User submits the Job Card.</td>
+        <td>System assigns unique sequence job_number (e.g. JOB-202608-0112), sets status to &#x27;pending&#x27;, writes initial audit row in JobCardStatusLog, and pushes notification to Mechanic Workbench.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Job Card persisted in &#x27;pending&#x27; state; visible on Mechanic workbench and Manager overview.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Customer requests custom service not in catalog -&gt; User inputs manual service description and custom price in estimate phase.
+AF-02: Vehicle selected does not match Customer -&gt; System raises form validation error blocking submission.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-12: Job Card numbers are strictly sequential per year/month and cannot be reused.
+BR-13: Status changes must always record the user_id, timestamp, and optional status change note.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-07">
+  <div class="uc-header">UC-07: Digital Multi-Point Vehicle Technical Inspection &amp; Diagnostic Audit</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Digital Multi-Point Vehicle Technical Inspection &amp; Diagnostic Audit. Detailed business process for Assigned Mechanic / Technician.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Mechanic receives assigned Job Card and begins physical vehicle diagnosis.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Job Card is assigned to authenticated mechanic and is in &#x27;pending&#x27; or &#x27;in_progress&#x27; state.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Mechanic logs into tablet workbench (/jobcards/inspections/) and clicks [Start Inspection] on assigned Job Card.</td>
+        <td>System loads multi-point InspectionForm with 15 diagnostic inspection categories.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>Mechanic inputs current odometer mileage reading.</td>
+        <td>System checks mileage against historical vehicle readings to verify it is &gt;= last recorded value.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>Mechanic inspects and grades each component as Good (Green), Warning (Yellow), or Critical (Red): Engine Oil, Coolant, Brake Fluid, Battery, Brakes, Tires, Lights, Suspension, Steering, Air Filter, Transmission, Exterior, Interior.</td>
+        <td>System dynamically updates interactive visual vehicle health score indicator.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>Mechanic inputs detailed technical notes, general summary, and optionally uploads a photo of worn/damaged components.</td>
+        <td>System processes and validates image upload (JPG/PNG &lt;= 5MB).</td>
+      </tr>      <tr>
+        <td><strong>5</strong></td>
+        <td>Mechanic clicks [Submit Inspection].</td>
+        <td>System creates/updates 1-to-1 Inspection model linked to Job Card, transitions Job Card status to &#x27;in_progress&#x27;, and triggers estimate generation alert.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Inspection permanently stored; attached to Job Card for manager quotation assembly and customer viewing.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Critical safety defect discovered (e.g. Brake pad &lt; 1mm) -&gt; System flags Job Card with high-priority &#x27;SAFETY WARNING&#x27; badge.
+AF-02: Mechanic needs to amend inspection later -&gt; Allowed while Job Card remains in &#x27;in_progress&#x27; state.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-14: All 13 core inspection categories must be graded before submitting final inspection.
+BR-15: Inspection photos are stored with secure randomized UUID filenames.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-08">
+  <div class="uc-header">UC-08: Itemized Cost Estimation, Quotation Assembly &amp; Customer Digital Approval</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Itemized Cost Estimation, Quotation Assembly &amp; Customer Digital Approval. Detailed business process for Workshop Manager, Customer (Vehicle Owner).</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Technical inspection completed; cost breakdown must be authorized before proceeding with expensive repairs.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Job Card has linked Inspection; catalog services and parts prices are defined.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Workshop Manager opens Estimate creation view (/billing/estimates/create/) referencing the Job Card.</td>
+        <td>System pre-fills customer, vehicle, and inspection diagnosis.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>Manager selects required spare parts, specifies labor amounts, enters discount amount, and sets tax rate.</td>
+        <td>System computes parts_amount, labor_amount, discount_amount, tax_amount, and grand total_amount.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>Manager sets validity date (e.g. valid for 14 days) and changes status to &#x27;Sent&#x27;.</td>
+        <td>System generates estimate_number (EST-YYYYMM-XXXX), locks line items, and dispatches notification to Customer Portal.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>Customer logs into Customer Portal, reviews itemized parts and labor breakdown, and clicks [Approve Estimate].</td>
+        <td>System prompts digital confirmation, records approval timestamp, transitions Estimate status to &#x27;approved&#x27;, and unlocks full parts requisition for mechanic.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Estimate is approved; Job Card workflow is formally authorized for parts and labor expenditure.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Customer rejects estimate with note (e.g. &#x27;Decline transmission flush for now&#x27;) -&gt; Status changes to &#x27;rejected&#x27;; Manager revises line items and re-issues Estimate v2.
+AF-02: Verbal phone approval given -&gt; Manager selects [Manual Staff Approval Override] and logs &#x27;Approved verbally via phone by owner&#x27;.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-16: Mechanics cannot withdraw spare parts exceeding $100 without an Approved Estimate or Manager override.
+BR-17: Approved estimates cannot have line items deleted; only amended via supplementary estimates.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-09">
+  <div class="uc-header">UC-09: Floor Repair Execution, Diagnostic Work Logging &amp; Labor Hour Recording</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Floor Repair Execution, Diagnostic Work Logging &amp; Labor Hour Recording. Detailed business process for Assigned Mechanic / Technician.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Estimate is approved and mechanic performs physical mechanical repairs.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Job Card is in &#x27;in_progress&#x27; state and assigned to logged-in mechanic.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Mechanic opens MechanicJobCardUpdateForm on tablet workbench.</td>
+        <td>System displays work notes textarea, diagnosis notes, and labor hours input.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>Mechanic performs physical repairs (e.g. replaces brake discs, flushes fluids, recalibrates alignment).</td>
+        <td>Mechanic enters real-time execution notes describing tasks performed.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>Mechanic logs actual billable labor hours spent (e.g. 3.5 hours).</td>
+        <td>System validates that labor hours is a positive decimal number.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>Mechanic saves update.</td>
+        <td>System persists work notes and updates Job Card record without modifying financial or invoice fields.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Work notes and labor hours are recorded in Job Card; audit logs updated.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Unforeseen mechanical complication discovered -&gt; Mechanic appends notes to diagnosis and changes status to &#x27;waiting_parts&#x27; or alerts Manager.
+AF-02: Secondary mechanic assists on job -&gt; Primary mechanic notes assistant contribution in work notes.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-18: Mechanics can only edit work_notes, diagnosis, and labor_hours; customer details and billing rates are read-only to mechanics.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-10">
+  <div class="uc-header">UC-10: Spare Part Requisition &amp; Atomic Stock Movement Consumption</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Spare Part Requisition &amp; Atomic Stock Movement Consumption. Detailed business process for Mechanic, Storekeeper / Inventory Manager.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Mechanic requires physical replacement components from parts warehouse.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Job Card is in &#x27;in_progress&#x27; state; parts exist in inventory catalog.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Mechanic or Storekeeper opens Stock Movement Form (/inventory/movements/create/).</td>
+        <td>System displays Part selector, Movement Type (In/Out/Adjustment), Quantity, Reference, and Notes.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>User selects Part (e.g. &#x27;Brake Pad Set - Front&#x27;), sets Type to &#x27;Out&#x27;, enters Quantity (e.g. 2), and references Job Number (e.g. &#x27;JOB-202608-0112&#x27;).</td>
+        <td>System checks available quantity_on_hand for the selected SKU.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>User submits stock requisition.</td>
+        <td>System opens an atomic database transaction (@transaction.atomic), writes StockMovement record, and decrements stock using F(&#x27;quantity_on_hand&#x27;) - quantity.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>System evaluates updated quantity against reorder_level.</td>
+        <td>If quantity_on_hand &lt;= reorder_level, system automatically triggers low-stock warning flag in inventory dashboard.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Part quantity decremented atomically; stock movement ledger row permanently recorded.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Requested quantity exceeds available stock on hand -&gt; System blocks transaction with error &#x27;Insufficient stock on hand (Available: 1, Requested: 2)&#x27;.
+AF-02: Part is marked inactive -&gt; System blocks selection with error &#x27;This part is archived/inactive.&#x27;</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-19: Stock deductions must always be executed using atomic database expressions.
+BR-20: Requisition reference field must contain a valid Job Number or PO identifier.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-11">
+  <div class="uc-header">UC-11: Inventory Stock Replenishment, Safety Thresholds &amp; Batch Adjustments</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Inventory Stock Replenishment, Safety Thresholds &amp; Batch Adjustments. Detailed business process for Inventory Manager / Storekeeper, Administrator.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Supplier delivery arrives at warehouse or annual physical stock audit is conducted.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>User has inventory management or admin privileges.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Storekeeper opens Part catalog (/inventory/) or Stock Movement entry view.</td>
+        <td>System displays current SKU levels, reorder alerts, unit costs, and stock valuation summary.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>Storekeeper enters incoming shipment details: Part SKU, Type &#x27;In&#x27;, Quantity (+50), Unit Cost ($45.00), Supplier Invoice Number reference.</td>
+        <td>System validates input values.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>Storekeeper submits form.</td>
+        <td>System executes atomic update Part.objects.filter(id=...).update(quantity_on_hand=F(&#x27;quantity_on_hand&#x27;) + 50, unit_cost=45.00) and writes StockMovement log.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>System recalculates warehouse inventory asset valuation.</td>
+        <td>System updates total asset valuation in executive dashboard and clears low-stock alerts.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Inventory balance updated; audit log created; valuation metrics updated.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Physical audit reveals missing or broken items -&gt; Storekeeper selects Type &#x27;Adjustment&#x27;, inputs negative quantity (-2), and logs reason &#x27;Damaged during storage&#x27;.
+AF-02: New Part SKU creation -&gt; Storekeeper fills PartForm with part_number, name, description, reorder_level, unit_cost, and initial quantity.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-21: Part numbers must be unique alphanumeric strings.
+BR-22: Unit cost must be greater than zero.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-12">
+  <div class="uc-header">UC-12: Job Card Completion, Quality Inspection &amp; Customer Handover</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Job Card Completion, Quality Inspection &amp; Customer Handover. Detailed business process for Mechanic, Workshop Floor Manager.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Mechanic completes physical repairs and vehicle passes final road test.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Job Card is in &#x27;in_progress&#x27; state; all inspection checklist items resolved.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Mechanic completes work notes and clicks [Mark Work Completed].</td>
+        <td>System validates that labor hours are entered and moves Job Card status to &#x27;completed&#x27;.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>Workshop Manager performs quality control inspection (cleanliness, road test, torque check).</td>
+        <td>Manager opens Job Card and verifies all requested complaints have diagnostic resolution notes.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>Manager confirms quality sign-off.</td>
+        <td>System logs &#x27;completed&#x27; in JobCardStatusLog and generates automated invoice preparation trigger for front desk.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>System dispatches SMS/Email notification to Customer: &#x27;Your vehicle is ready for pickup!&#x27;</td>
+        <td>Customer Portal status changes to &#x27;Ready for Pickup&#x27;.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Job Card marked &#x27;completed&#x27;; billing queue notified; customer alerted.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Quality check fails -&gt; Manager changes status back to &#x27;in_progress&#x27; with note &#x27;Rattle still present at 40mph - re-check sway bar links.&#x27;</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-23: A Job Card cannot be marked completed if labor hours is 0.00.
+BR-24: Status log entries are append-only and cannot be updated or purged.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-13">
+  <div class="uc-header">UC-13: Tax Invoice Generation, Line Item Aggregation &amp; Multi-Method Payment</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Tax Invoice Generation, Line Item Aggregation &amp; Multi-Method Payment. Detailed business process for Receptionist, Workshop Manager, Finance Officer.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Customer arrives to collect completed vehicle and settle account.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Job Card is in &#x27;completed&#x27; status; invoice not yet issued.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Receptionist opens completed Job Card and clicks [Generate Final Invoice].</td>
+        <td>System instantiates Invoice record, populates InvoiceLine rows from catalog services, consumed parts, and labor fees.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>System computes Subtotal, applies standard VAT/Tax rate (e.g. 15%), applies any approved discount, and calculates Total Amount.</td>
+        <td>System renders editable InvoiceForm for review.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>Receptionist verifies items and clicks [Issue Invoice].</td>
+        <td>System generates official invoice_number (INV-YYYYMM-XXXX), marks status as &#x27;issued&#x27;, and records issued_at timestamp.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>Customer pays balance. Receptionist enters payment details via RecordPaymentForm (Amount, Method: Cash/Card/Mobile, Reference).</td>
+        <td>System validates payment amount &gt;= invoice total, sets status to &#x27;paid&#x27;, logs paid_at timestamp, and transitions Job Card status to &#x27;delivered&#x27;.</td>
+      </tr>      <tr>
+        <td><strong>5</strong></td>
+        <td>Receptionist clicks [Print Invoice].</td>
+        <td>System renders official print-ready A4 tax invoice with corporate header, itemized breakdown, tax registration number, and warranty disclaimers.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Invoice is marked &#x27;paid&#x27;; Job Card is marked &#x27;delivered&#x27;; revenue ledger updated.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Partial payment received -&gt; System records payment and keeps invoice in &#x27;issued&#x27; status with remaining balance due.
+AF-02: Billing dispute or error -&gt; Manager voids invoice with documented rationale and issues corrected invoice.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-25: Paid invoices cannot be deleted, modified, or re-opened.
+BR-26: Job Card cannot transition to &#x27;delivered&#x27; without full invoice settlement or authorized credit term.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-14">
+  <div class="uc-header">UC-14: AI RAG Assistant Operational Querying &amp; Document Embedding Synchronization</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>AI RAG Assistant Operational Querying &amp; Document Embedding Synchronization. Detailed business process for All Staff Users (Managers, Technicians, Receptionists).</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Staff user types a natural language inquiry into the embedded AI Assistant chat drawer.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>User authenticated; database sync signals active; API key configured.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>User opens Chat Assistant sidebar (/chatbot/) and inputs query: &#x27;What parts were replaced on vehicle DHK-METRO-GA-11-2233 in the last 6 months?&#x27;</td>
+        <td>JavaScript client asynchronously POSTs prompt payload to /chatbot/api/query/.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>RAG engine analyzes query intent and performs semantic vector similarity search against KnowledgeDocument embeddings table.</td>
+        <td>System retrieves top matching context records (JobCards, Vehicles, StockMovements, Services).</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>RAG pipeline constructs ground-truth prompt containing factual database context and system constraints.</td>
+        <td>System queries LLM gateway (OpenRouter/OpenAI API).</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>LLM generates grounded, factual markdown response citing specific dates, part numbers, and technicians.</td>
+        <td>Response is rendered in real-time chat stream and logged in ChatHistory.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Query answered accurately with zero hallucination; interaction logged in chat audit history.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: External LLM API is unreachable or times out (&gt;5s) -&gt; System falls back gracefully to local text-match SQL retrieval and returns raw data summary.
+AF-02: New Job Card or Customer created -&gt; Django signals automatically trigger KnowledgeDocument re-indexing.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-27: AI Assistant must strictly adhere to database ground truth context.
+BR-28: Knowledge base vectors must synchronize within 5 seconds of database record mutation.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-15">
+  <div class="uc-header">UC-15: Customer Portal Self-Service, Repair Progress Tracking &amp; Document Hub</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Customer Portal Self-Service, Repair Progress Tracking &amp; Document Hub. Detailed business process for Authenticated Customer (Vehicle Owner).</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Vehicle owner logs into customer portal from smartphone or computer.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Customer account exists with linked portal_user record.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Customer logs into /accounts/customer-dashboard/.</td>
+        <td>System displays owned vehicles, upcoming appointments, active repairs, and invoice history.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>Customer selects active repair order.</td>
+        <td>System renders visual multi-stage progress stepper: Intake -&gt; Inspection -&gt; In Progress -&gt; Quality Check -&gt; Ready for Pickup.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>Customer inspects inspection findings and itemized estimate.</td>
+        <td>Customer clicks [Approve] or [Reject] with optional notes.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>Customer downloads PDF of historical paid invoices and inspection reports.</td>
+        <td>System compiles and streams printable PDF documents directly to browser.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Customer gains transparent access to vehicle status without placing phone calls to workshop.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Customer requests new appointment booking -&gt; System opens simplified customer appointment wizard.
+AF-02: Customer updates profile details -&gt; System updates linked Customer contact record.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-29: Customer portal users can only access records strictly owned by their linked customer profile.
+BR-30: Online estimate approval constitutes legally binding digital authorization.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-16">
+  <div class="uc-header">UC-16: Executive Analytics, Revenue Forecasting &amp; Automotive News Intelligence</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Executive Analytics, Revenue Forecasting &amp; Automotive News Intelligence. Detailed business process for Workshop Managing Director, Workshop Manager.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Executive opens analytics and reporting hub (/reports/).</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>User has manager or admin privileges.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>User navigates to Executive Reports dashboard.</td>
+        <td>System aggregates database metrics across JobCards, Invoices, StockMovements, and Appointments.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>System computes key operational and financial KPIs: Monthly Gross Revenue, Net Margin, Average Repair Turnaround Time, Bay Utilization %, Inventory Turnover Rate, Customer Retention %.</td>
+        <td>System renders interactive Chart.js visualizations.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>System evaluates technician performance metrics (Jobs completed per mechanic, billable labor efficiency).</td>
+        <td>System displays mechanic leaderboard table.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>System connects to Google News Automotive RSS feed.</td>
+        <td>System parses, filters, and renders cached automotive industry news bulletins (15-minute LocMemCache TTL).</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Executive gains complete visibility into financial health, operational bottlenecks, and industry trends.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: User selects custom date range filter (e.g. Last Quarter) -&gt; System dynamically re-calculates all KPI cards and charts.
+AF-02: User clicks [Export Report] -&gt; System generates formatted Excel/CSV spreadsheet export.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-31: Revenue calculations must reconcile 100% with paid invoice records.
+BR-32: Reports dashboard queries must utilize database aggregation (Sum, Avg, Count) to avoid in-memory loops.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-17">
+  <div class="uc-header">UC-17: Audit Logging, Security Event Monitoring &amp; User Access Control</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Audit Logging, Security Event Monitoring &amp; User Access Control. Detailed business process for System Administrator, Compliance Officer.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>System detects suspicious authentication patterns or an administrative access review is initiated.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>User possesses Superuser (Admin) role; Django audit logging middleware is enabled.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Administrator accesses the System Audit Log Console (/admin/audit-logs/).</td>
+        <td>System renders chronological ledger of security events, failed login attempts, privilege escalations, and status mutations.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>Administrator applies filters: Date Range, User Account, Severity Level (Info, Warning, Critical), Event Type.</td>
+        <td>System executes indexed database query and renders matching security log entries.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>Administrator selects a flagged suspicious account (e.g. 10 failed logins from unusual IP) and clicks [Lock User Account].</td>
+        <td>System sets is_active = False on accounts_user, immediately revokes all active session tokens, and logs the administrative lock action.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>System transmits security alert to workshop management.</td>
+        <td>Management receives notification with incident summary and timestamp.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Security event analyzed; unauthorized access mitigated; audit integrity preserved.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: User requests password reset -&gt; Administrator triggers secure one-time password reset token via email.
+AF-02: IP whitelist rule creation -&gt; Administrator configures authorized workshop subnet IPs.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-33: Audit logs must be append-only and cannot be altered by any user including administrators.
+BR-34: Security logs must be archived for a minimum of 365 days.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="uc-card" id="uc-18">
+  <div class="uc-header">UC-18: Supplier Purchase Order Management &amp; Parts Receiving Reconciliation</div>
+  <table class="uc-meta-table">
+    <tr>
+      <td class="label">Brief Description:</td>
+      <td>Supplier Purchase Order Management &amp; Parts Receiving Reconciliation. Detailed business process for Inventory Manager / Storekeeper, Finance Officer.</td>
+    </tr>
+    <tr>
+      <td class="label">Business Trigger:</td>
+      <td>Low stock warning thresholds are triggered or periodic replenishment orders are required.</td>
+    </tr>
+    <tr>
+      <td class="label">Preconditions:</td>
+      <td>Part SKUs exist in catalog; user has inventory or management permissions.</td>
+    </tr>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th colspan="3" class="alt">Basic Flow: Standard Operational Execution</th>
+      </tr>
+      <tr>
+        <th style="width: 50px;">Line</th>
+        <th style="width: 45%;">System Actor Action</th>
+        <th>System Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1</strong></td>
+        <td>Storekeeper reviews Low Stock Alerts dashboard (/inventory/low-stock/) identifying parts where quantity &lt;= reorder_level.</td>
+        <td>System lists low-stock SKUs with suggested procurement quantities.</td>
+      </tr>      <tr>
+        <td><strong>2</strong></td>
+        <td>Storekeeper creates Purchase Order specifying Vendor, Part SKUs, Quantities, and Expected Unit Cost.</td>
+        <td>System compiles PO draft, calculates total procurement commitment, and submits for Manager sign-off.</td>
+      </tr>      <tr>
+        <td><strong>3</strong></td>
+        <td>Vendor delivers physical shipment. Storekeeper inspects items and opens PO Receiving screen.</td>
+        <td>System displays expected quantities versus delivered quantities.</td>
+      </tr>      <tr>
+        <td><strong>4</strong></td>
+        <td>Storekeeper enters verified quantities (+50 units) and confirms intake.</td>
+        <td>System automatically generates StockMovement (Type: In) records, increments Part.quantity_on_hand via atomic F() expressions, updates unit_cost, and clears low-stock flags.</td>
+      </tr>    </tbody>
+  </table>
+
+  <table>
+    <tr>
+      <td class="label" style="width: 160px; font-weight: 600; background: #f8fafc;">Post Condition:</td>
+      <td>Warehouse stock incremented accurately; vendor PO marked received; inventory valuation updated.</td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Alternate Flows:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">AF-01: Partial shipment delivered -&gt; System receives available quantity, keeps PO in &#x27;Partially Received&#x27; state, and awaits remainder.
+AF-02: Damaged parts rejected at intake -&gt; Storekeeper logs damaged count and dispatches return slip to supplier.</pre></td>
+    </tr>
+    <tr>
+      <td class="label" style="font-weight: 600; background: #f8fafc;">Business Rules:</td>
+      <td><pre style="font-family: inherit; white-space: pre-wrap; margin:0;">BR-35: Receiving transactions must reference a formal PO or Vendor Delivery Note number.
+BR-36: Stock balances must update atomically to prevent race conditions with floor mechanics.</pre></td>
+    </tr>
+  </table>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 6: OTHER NONFUNCTIONAL REQUIREMENTS -->
+<h1 class="section-h1" id="sec-6">6. Other Nonfunctional Requirements</h1>
+
+<h2 class="section-h2" id="sec-6-1">6.1 Performance Requirements</h2>
+<ul>
+  <li><strong>NFR-P1: Web Response Latency:</strong> 95% of standard CRUD page requests shall render in less than 400 milliseconds under a nominal load of 50 concurrent staff users.</li>
+  <li><strong>NFR-P2: Database Query Optimization:</strong> Complex reporting queries spanning over 100,000 historic work orders shall complete within 1.5 seconds using optimized indexed foreign keys.</li>
+  <li><strong>NFR-P3: RAG AI Response Time:</strong> Context retrieval and vector search shall execute within 250 milliseconds; total streaming LLM completion under 2.5 seconds.</li>
+</ul>
+
+<h2 class="section-h2" id="sec-6-2">6.2 Safety Requirements</h2>
+<ul>
+  <li><strong>NFR-S1: Multi-Point Inspection Traceability:</strong> Critical vehicle safety checks (brake pad thickness, steering play, tyre tread depth) must require explicit technician validation before job card sign-off.</li>
+  <li><strong>NFR-S2: Immutable Audit Logging:</strong> Status transitions from 'pending' to 'delivered' are permanently recorded with timestamps and mechanic user IDs to establish legal liability trails.</li>
+</ul>
+
+<h2 class="section-h2" id="sec-6-3">6.3 Security Requirements</h2>
+<ul>
+  <li><strong>NFR-SEC1: Authentication & Encryption:</strong> Passwords stored using PBKDF2 with SHA-256 hash algorithms; all browser sessions secured via HTTPS/TLS 1.3.</li>
+  <li><strong>NFR-SEC2: Role-Based Access Control:</strong> Strict server-side verification ensuring mechanics access only assigned job cards and customers access only owned vehicles.</li>
+  <li><strong>NFR-SEC3: CSRF & SQL Injection Protection:</strong> Django built-in CSRF middleware and parameterized ORM queries enforced across all endpoints.</li>
+</ul>
+
+<h2 class="section-h2" id="sec-6-4">6.4 Software Quality Attributes</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 180px;">Quality Attribute</th>
+      <th>Specification & Verifiable Criteria</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Availability</strong></td><td>99.9% uptime during workshop operating hours (07:00 – 21:00, 6 days/week).</td></tr>
+    <tr><td><strong>Maintainability</strong></td><td>Modular Django architecture adhering to standard PEP 8 conventions with automated test suites.</td></tr>
+    <tr><td><strong>Reliability</strong></td><td>Atomic transactional rollbacks on multi-table billing operations to guarantee zero financial desynchronization.</td></tr>
+    <tr><td><strong>Usability</strong></td><td>Responsive dark theme glassmorphism interface optimized for shop-floor tablet touch screens and desktop monitors.</td></tr>
+    <tr><td><strong>Portability</strong></td><td>Standard containerized environment deployable on Linux (Ubuntu 22.04/24.04) and Windows Server.</td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<!-- SECTION 7: OTHER REQUIREMENTS -->
+<h1 class="section-h1" id="sec-7">7. Other Requirements</h1>
+<ul>
+  <li><strong>Database Backup & Disaster Recovery:</strong> Automated nightly PostgreSQL backups with point-in-time recovery capabilities.</li>
+  <li><strong>Internationalization & Localization:</strong> Default timezone set to Asia/Dhaka with multi-currency decimal support.</li>
+  <li><strong>Legal & Tax Compliance:</strong> Invoices format compliant with standard VAT and automotive service taxation guidelines.</li>
+</ul>
+
+<!-- APPENDIX A: GLOSSARY -->
+<h1 class="section-h1" id="sec-app-a">Appendix A: Comprehensive Domain Glossary</h1>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 180px;">Term</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Job Card</strong></td><td>Primary operational work order document tracking customer complaints, vehicle diagnostics, assigned technician, parts consumed, labor hours, and repair workflow status.</td></tr>    <tr><td><strong>VIN / Chassis No.</strong></td><td>Vehicle Identification Number: a standardized 17-character alphanumeric code uniquely identifying an automotive motor vehicle.</td></tr>    <tr><td><strong>RAG Assistant</strong></td><td>Retrieval-Augmented Generation artificial intelligence pipeline that extracts domain knowledge from workshop database tables and feeds grounded context to the LLM.</td></tr>    <tr><td><strong>Stock Movement</strong></td><td>An immutable audit ledger record tracking every inventory quantity change: Stock In (procurement), Stock Out (job card consumption), or manual audit adjustments.</td></tr>    <tr><td><strong>Estimate</strong></td><td>A pre-repair itemized quotation of parts and labor submitted to the customer for digital approval before mechanical teardown commences.</td></tr>    <tr><td><strong>RBAC</strong></td><td>Role-Based Access Control enforcing discrete system privileges across Administrator, Workshop Manager, Service Advisor, Mechanic, and Customer tiers.</td></tr>    <tr><td><strong>Multi-Point Inspection</strong></td><td>A standardized 15-category vehicle safety and health inspection checklist (brakes, tires, fluids, suspension, battery, diagnostics).</td></tr>    <tr><td><strong>Atomic F() Expression</strong></td><td>PostgreSQL/Django database-level atomic operation that increments or decrements inventory stock directly in SQL to eliminate race conditions.</td></tr>    <tr><td><strong>Service Bay</strong></td><td>A designated physical stall or hydraulic vehicle lift in the workshop where diagnostic or maintenance procedures take place.</td></tr>    <tr><td><strong>Invoice Line</strong></td><td>An itemized financial debit entry on a billing invoice representing specific service labor, spare parts consumed, or miscellaneous workshop charges.</td></tr>  </tbody>
+</table>
+
+<!-- APPENDIX B: ANALYSIS MODELS -->
+<h1 class="section-h1" id="sec-app-b">Appendix B: Analysis Models</h1>
+<h2 class="section-h2">B.1 Job Card State Machine Workflow</h2>
+<div class="code-block">
+[Appointment / Check-In] 
+          |
+          v
+     (PENDING) ------------> [CANCELLED]
+          |
+          v
+   (IN_PROGRESS) <---------> (WAITING_PARTS)
+          |
+          v
+    (COMPLETED)
+          |
+          v
+    (DELIVERED) ------------> [Invoice Paid & Vehicle Released]
+</div>
+
+<!-- APPENDIX C: INTERFACE EXAMPLES -->
+<h1 class="section-h1" id="sec-app-c">Appendix C: Interface Examples & Form Field Catalog</h1>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 220px;">Form & Field Name</th>
+      <th>Field Specification & Validation Rules</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>ExpressIntakeForm</strong><br><code>customer_name</code></td><td><strong>Type:</strong> TextInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Max 150 chars<br><small>Full name of vehicle owner.</small></td></tr>    <tr><td><strong>ExpressIntakeForm</strong><br><code>customer_phone</code></td><td><strong>Type:</strong> TextInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Max 30 chars, Unique regex<br><small>Primary contact phone for SMS and matching.</small></td></tr>    <tr><td><strong>ExpressIntakeForm</strong><br><code>customer_email</code></td><td><strong>Type:</strong> EmailInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Valid email format<br><small>Email address for digital estimates and receipts.</small></td></tr>    <tr><td><strong>ExpressIntakeForm</strong><br><code>registration_number</code></td><td><strong>Type:</strong> TextInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Max 30 chars, Uppercase<br><small>Vehicle license plate number.</small></td></tr>    <tr><td><strong>ExpressIntakeForm</strong><br><code>brand</code></td><td><strong>Type:</strong> TextInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Max 100 chars<br><small>Vehicle make/manufacturer (e.g. Toyota, Honda).</small></td></tr>    <tr><td><strong>ExpressIntakeForm</strong><br><code>model_name</code></td><td><strong>Type:</strong> TextInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Max 100 chars<br><small>Specific model name (e.g. Camry, Civic).</small></td></tr>    <tr><td><strong>ExpressIntakeForm</strong><br><code>manufacture_year</code></td><td><strong>Type:</strong> NumberInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, 1950 &lt;= year &lt;= Current + 1<br><small>Production year of vehicle.</small></td></tr>    <tr><td><strong>ExpressIntakeForm</strong><br><code>complaint</code></td><td><strong>Type:</strong> Textarea (3 rows) | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Max 2,000 chars<br><small>Customer stated issues and symptoms.</small></td></tr>    <tr><td><strong>ExpressIntakeForm</strong><br><code>assigned_mechanic</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Filtered role=mechanic<br><small>Assigned primary workshop technician.</small></td></tr>    <tr><td><strong>ExpressIntakeForm</strong><br><code>bay_number</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: bay_1, fast_service, lift_a, wash_bay<br><small>Physical workshop bay allocation.</small></td></tr>    <tr><td><strong>AppointmentForm</strong><br><code>customer</code></td><td><strong>Type:</strong> Select / Searchable | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Foreign Key to Customer<br><small>Customer booking the appointment.</small></td></tr>    <tr><td><strong>AppointmentForm</strong><br><code>vehicle</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Foreign Key to Vehicle<br><small>Vehicle to be serviced (matches Customer).</small></td></tr>    <tr><td><strong>AppointmentForm</strong><br><code>appointment_date</code></td><td><strong>Type:</strong> DateInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Date &gt;= Today<br><small>Target date of workshop visit.</small></td></tr>    <tr><td><strong>AppointmentForm</strong><br><code>appointment_time</code></td><td><strong>Type:</strong> TimeInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Operational hours (08:00-18:00)<br><small>Time slot for vehicle intake.</small></td></tr>    <tr><td><strong>AppointmentForm</strong><br><code>reason</code></td><td><strong>Type:</strong> TextInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Max 255 chars<br><small>Brief reason for service visit.</small></td></tr>    <tr><td><strong>AppointmentForm</strong><br><code>assigned_mechanic</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Filtered role=mechanic<br><small>Pre-allocated mechanic.</small></td></tr>    <tr><td><strong>AppointmentForm</strong><br><code>status</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: scheduled, confirmed, checked_in, cancelled<br><small>Current appointment state.</small></td></tr>    <tr><td><strong>AppointmentForm</strong><br><code>notes</code></td><td><strong>Type:</strong> Textarea | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Max 1,000 chars<br><small>Internal coordination notes.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>customer</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, FK to Customer<br><small>Selected vehicle owner.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>vehicle</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, FK to Vehicle<br><small>Dynamic AJAX dropdown filtered by Customer.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>assigned_mechanic</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Filtered role=mechanic<br><small>Primary technician responsible for repair.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>bay_number</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: bay_1, bay_2, lift_a, etc.<br><small>Assigned service bay or lift.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>labor_hours</code></td><td><strong>Type:</strong> NumberInput (Decimal) | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Min 0.00, 2 decimal places<br><small>Total billed mechanic labor hours.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>services</code></td><td><strong>Type:</strong> CheckboxSelectMultiple | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Many-to-Many with Service catalog<br><small>Standard catalog labor operations checked.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>status</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: pending, in_progress, waiting_parts, completed, delivered, cancelled<br><small>Job Card lifecycle state.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>complaint</code></td><td><strong>Type:</strong> Textarea | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Max 2,000 chars<br><small>Customer initial complaint description.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>diagnosis</code></td><td><strong>Type:</strong> Textarea | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Max 4,000 chars<br><small>Technician diagnostic root cause analysis.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>work_notes</code></td><td><strong>Type:</strong> Textarea | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Max 4,000 chars<br><small>Detailed execution log of work performed.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>estimated_cost</code></td><td><strong>Type:</strong> NumberInput (Decimal) | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Min 0.00, Max 999,999.99<br><small>Ballpark estimate given at intake.</small></td></tr>    <tr><td><strong>JobCardForm (Full Form)</strong><br><code>estimated_delivery</code></td><td><strong>Type:</strong> DateInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Date &gt;= Today<br><small>Promised vehicle completion date.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>inspection_date</code></td><td><strong>Type:</strong> DateInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Date &lt;= Today<br><small>Date inspection was conducted.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>odometer</code></td><td><strong>Type:</strong> NumberInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Positive Integer<br><small>Current vehicle odometer mileage.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>engine_oil</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Engine oil level, viscosity, and cleanliness.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>coolant</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Radiator coolant level and condition.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>brake_fluid</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Brake reservoir fluid level and moisture.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>battery</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Battery terminal corrosion and voltage.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>brakes</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Pad thickness, rotor wear, and caliper leaks.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>tires</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Tread depth, pressure, and wear pattern.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>lights</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Headlights, indicators, and brake lamps.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>suspension</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Shock absorbers, struts, and bushings.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>steering</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Power steering fluid and rack play.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>air_filter</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Engine and cabin intake filter cleanliness.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>transmission</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Gearbox shifting and fluid levels.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>exterior</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Bodywork, glass, and door latches.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>interior</code></td><td><strong>Type:</strong> RadioSelect | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: good, warning, critical<br><small>Seatbelts, warning lamps, and A/C.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>general_summary</code></td><td><strong>Type:</strong> Textarea | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Max 2,000 chars<br><small>Overall roadworthiness assessment.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>mechanic_notes</code></td><td><strong>Type:</strong> Textarea | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Max 2,000 chars<br><small>Technical notes for estimate compilation.</small></td></tr>    <tr><td><strong>InspectionForm (Technical Health Audit)</strong><br><code>inspection_photo</code></td><td><strong>Type:</strong> FileInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, JPG/PNG &lt;= 5MB<br><small>Photo of damaged or worn components.</small></td></tr>    <tr><td><strong>EstimateForm (Quotation Form)</strong><br><code>customer</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, FK to Customer<br><small>Customer receiving the estimate.</small></td></tr>    <tr><td><strong>EstimateForm (Quotation Form)</strong><br><code>vehicle</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, FK to Vehicle<br><small>Vehicle being quoted.</small></td></tr>    <tr><td><strong>EstimateForm (Quotation Form)</strong><br><code>job_card</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, FK to active JobCard<br><small>Linked Job Card under estimation.</small></td></tr>    <tr><td><strong>EstimateForm (Quotation Form)</strong><br><code>services</code></td><td><strong>Type:</strong> CheckboxSelectMultiple | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> M2M with Service catalog<br><small>Labor operations included in quotation.</small></td></tr>    <tr><td><strong>EstimateForm (Quotation Form)</strong><br><code>parts_amount</code></td><td><strong>Type:</strong> NumberInput (Decimal) | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Min 0.00, 2 decimal places<br><small>Subtotal of spare parts costs.</small></td></tr>    <tr><td><strong>EstimateForm (Quotation Form)</strong><br><code>labor_amount</code></td><td><strong>Type:</strong> NumberInput (Decimal) | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Min 0.00, 2 decimal places<br><small>Total estimated labor charge.</small></td></tr>    <tr><td><strong>EstimateForm (Quotation Form)</strong><br><code>discount_amount</code></td><td><strong>Type:</strong> NumberInput (Decimal) | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Min 0.00, 2 decimal places<br><small>Promotional or goodwill discount.</small></td></tr>    <tr><td><strong>EstimateForm (Quotation Form)</strong><br><code>tax_amount</code></td><td><strong>Type:</strong> NumberInput (Decimal) | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Min 0.00, 2 decimal places<br><small>Calculated VAT / sales tax.</small></td></tr>    <tr><td><strong>EstimateForm (Quotation Form)</strong><br><code>notes</code></td><td><strong>Type:</strong> Textarea | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Max 1,000 chars<br><small>Terms, exclusions, and warranty disclaimers.</small></td></tr>    <tr><td><strong>EstimateForm (Quotation Form)</strong><br><code>validity_date</code></td><td><strong>Type:</strong> DateInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Date &gt;= Today<br><small>Expiration date of quoted prices.</small></td></tr>    <tr><td><strong>EstimateForm (Quotation Form)</strong><br><code>status</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: draft, sent, approved, rejected, expired<br><small>Quotation approval state.</small></td></tr>    <tr><td><strong>StockMovementForm (Inventory Ledger)</strong><br><code>part</code></td><td><strong>Type:</strong> Select / Searchable | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, FK to Part SKU<br><small>The spare part component being moved.</small></td></tr>    <tr><td><strong>StockMovementForm (Inventory Ledger)</strong><br><code>movement_type</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: in, out, adjustment<br><small>In (Delivery), Out (Job Usage), Adjustment (Audit).</small></td></tr>    <tr><td><strong>StockMovementForm (Inventory Ledger)</strong><br><code>quantity</code></td><td><strong>Type:</strong> NumberInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Integer &gt; 0<br><small>Number of units moved.</small></td></tr>    <tr><td><strong>StockMovementForm (Inventory Ledger)</strong><br><code>reference</code></td><td><strong>Type:</strong> TextInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Max 100 chars<br><small>PO Number, Supplier Invoice, or Job Number.</small></td></tr>    <tr><td><strong>StockMovementForm (Inventory Ledger)</strong><br><code>notes</code></td><td><strong>Type:</strong> Textarea | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Max 500 chars<br><small>Reason for stock movement.</small></td></tr>    <tr><td><strong>InvoiceForm &amp; RecordPaymentForm</strong><br><code>job_card</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, OneToOne with completed JobCard<br><small>Completed work order being invoiced.</small></td></tr>    <tr><td><strong>InvoiceForm &amp; RecordPaymentForm</strong><br><code>status</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: draft, issued, paid, void<br><small>Invoice lifecycle state.</small></td></tr>    <tr><td><strong>InvoiceForm &amp; RecordPaymentForm</strong><br><code>tax_amount</code></td><td><strong>Type:</strong> NumberInput (Decimal) | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Min 0.00, 2 decimal places<br><small>VAT / sales tax amount.</small></td></tr>    <tr><td><strong>InvoiceForm &amp; RecordPaymentForm</strong><br><code>notes</code></td><td><strong>Type:</strong> Textarea | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Max 1,000 chars<br><small>Invoice payment remarks and warranty disclaimers.</small></td></tr>    <tr><td><strong>InvoiceForm &amp; RecordPaymentForm</strong><br><code>payment_amount</code></td><td><strong>Type:</strong> NumberInput (Decimal) | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Required, Min 0.01<br><small>Exact currency amount collected.</small></td></tr>    <tr><td><strong>InvoiceForm &amp; RecordPaymentForm</strong><br><code>payment_method</code></td><td><strong>Type:</strong> Select | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Choices: cash, credit_card, debit_card, bank_transfer, mobile_money<br><small>Payment method mode.</small></td></tr>    <tr><td><strong>InvoiceForm &amp; RecordPaymentForm</strong><br><code>payment_reference</code></td><td><strong>Type:</strong> TextInput | <strong>Mode:</strong> Editable<br><strong>Constraint:</strong> Optional, Max 100 chars<br><small>POS slip ID, check #, or mobile money TRX ID.</small></td></tr>  </tbody>
+</table>
+
+<!-- APPENDIX D: TO BE DETERMINED LIST -->
+<h1 class="section-h1" id="sec-app-d">Appendix D: To Be Determined (TBD) List</h1>
+<table>
+  <thead>
+    <tr>
+      <th style="width: 80px;">ID</th>
+      <th style="width: 200px;">Module / Area</th>
+      <th>TBD Item Description & Impact</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>TBD-01</strong></td><td>Online Payment Gateway</td><td>Integration with bKash, Nagad, and SSLCommerz payment webhooks for instant digital settlement.</td></tr>
+    <tr><td><strong>TBD-02</strong></td><td>WhatsApp SMS Notifications</td><td>Automated Twilio / WhatsApp Business API trigger when Job Card transitions to 'Completed'.</td></tr>
+    <tr><td><strong>TBD-03</strong></td><td>OBD-II Bluetooth Telematics</td><td>Direct Bluetooth OBD-II scanner integration to auto-populate diagnostic fault codes into inspections.</td></tr>
+  </tbody>
+</table>
+
+</div>
+</body>
+</html>

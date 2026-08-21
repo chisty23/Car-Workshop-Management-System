@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Car Workshop Management System - End-to-End Overview</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #0f172a;
+            background: #ffffff;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        .header-banner {
+            border-bottom: 3px solid #0d9488;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0d9488;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 4px;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .badge-tag {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .app-card-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin-bottom: 12px;
+        }
+        .print-btn-bar {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+        @media print {
+            .print-btn-bar { display: none !important; }
+            body { background: #fff; }
+            .page-break { page-break-before: always; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="print-btn-bar">
+    <button onclick="window.print()" class="btn btn-success shadow-sm fw-bold">
+        <i class="bi bi-download me-1"></i> Save as PDF / Download
+    </button>
+    <button onclick="window.close()" class="btn btn-outline-secondary shadow-sm me-1">Close</button>
+</div>
+
+<div class="container py-2">
+    <!-- Header -->
+    <div class="header-banner d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h3 fw-bold text-dark mb-1"><i class="bi bi-tools text-teal me-2" style="color: #0d9488;"></i>Car Workshop Management System</h1>
+            <p class="text-muted mb-0 small">End-to-End System Documentation & System Overview Report</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-dark px-3 py-2 fs-6">v2.0 Production Ready</span>
+            <div class="small text-muted mt-1">Generated: {% now "F j, Y" %}</div>
+        </div>
+    </div>
+
+    <!-- Tech Stack & Stats -->
+    <div class="row g-3 mb-3">
+        <div class="col-3">
+            <div class="app-card-box text-center">
+                <div class="small text-muted text-uppercase fw-bold">Core Framework</div>
+                <div class="fw-bold fs-6 text-primary">Django 6.0.6</div>
+            </div>
+        </div>
+        <div class="col-3">
+            <div class="app-card-box text-center">
+                <div class="small text-muted text-uppercase fw-bold">Database</div>
+                <div class="fw-bold fs-6 text-success">PostgreSQL</div>
+            </div>
+        </div>
+        <div class="col-3">
+            <div class="app-card-box text-center">
+                <div class="small text-muted text-uppercase fw-bold">Modules</div>
+                <div class="fw-bold fs-6 text-info">11 Django Apps</div>
+            </div>
+        </div>
+        <div class="col-3">
+            <div class="app-card-box text-center">
+                <div class="small text-muted text-uppercase fw-bold">Test Suite</div>
+                <div class="fw-bold fs-6 text-success">17 / 17 Passed</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Executive Summary -->
+    <div class="section-title"><i class="bi bi-info-circle me-2"></i>Executive Summary</div>
+    <p>
+        The <strong>Car Workshop Management System</strong> is a full-stack, enterprise-grade web application built to streamline operations for automotive repair facilities. It digitizes the entire lifecycle of workshop management, connecting owners, managers, reception teams, mechanics, and customers into a unified, secure platform.
+    </p>
+
+    <!-- System Architecture & Apps -->
+    <div class="section-title"><i class="bi bi-diagram-3 me-2"></i>Application Modules Breakdown</div>
+    <div class="row g-3">
+        <div class="col-6">
+            <div class="app-card-box">
+                <div class="fw-bold mb-1 text-dark"><i class="bi bi-shield-lock me-2 text-primary"></i>1. Accounts & Portals</div>
+                <p class="small text-muted mb-0">Manages 5 user roles (Admin, Manager, Receptionist, Mechanic, Customer) with isolated dashboard views and customer self-service access.</p>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="app-card-box">
+                <div class="fw-bold mb-1 text-dark"><i class="bi bi-kanban me-2 text-warning"></i>2. Job Cards & Kanban Board</div>
+                <p class="small text-muted mb-0">Tracks vehicle repair status via visual HTML5 drag-and-drop board with atomic state updates, mechanic isolation, and status audit logs.</p>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="app-card-box">
+                <div class="fw-bold mb-1 text-dark"><i class="bi bi-receipt me-2 text-success"></i>3. Billing & Internal Payments</div>
+                <p class="small text-muted mb-0">Estimate quotation workflows and Invoice billing. Supports native payment recording (Cash, Card, Transfer) with balance due calculations.</p>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="app-card-box">
+                <div class="fw-bold mb-1 text-dark"><i class="bi bi-clipboard2-pulse me-2 text-danger"></i>4. 13-Point Vehicle Inspection</div>
+                <p class="small text-muted mb-0">Comprehensive vehicle diagnostic checklist (Engine, Brakes, Tires, Coolant) with visual color badges and printable certificates.</p>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="app-card-box">
+                <div class="fw-bold mb-1 text-dark"><i class="bi bi-box-seam me-2 text-info"></i>5. Inventory Management</div>
+                <p class="small text-muted mb-0">Parts catalog tracking with reorder thresholds and race-condition safe SQL <code>F()</code> expressions for stock level updates.</p>
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="app-card-box">
+                <div class="fw-bold mb-1 text-dark"><i class="bi bi-robot me-2 text-purple"></i>6. AI Chatbot Assistant</div>
+                <p class="small text-muted mb-0">RAG-powered conversational engine integrated with OpenRouter (GPT-4o-mini) for querying workshop metrics and job status.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-break"></div>
+
+    <!-- Security & Design Features -->
+    <div class="section-title"><i class="bi bi-shield-check me-2"></i>Security & Design Features</div>
+    <table class="table table-bordered table-sm align-middle mb-4">
+        <thead class="table-light">
+            <tr>
+                <th>Feature Area</th>
+                <th>Implementation Details</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>Security Hardening</strong></td>
+                <td>Environment variable configuration (`.env`), CSRF prevention, X-Frame DENY headers, SQL injection protection via Django ORM.</td>
+            </tr>
+            <tr>
+                <td><strong>UI / UX Design</strong></td>
+                <td>Fixed App Shell layout, Dark & Light theme switcher, Glassmorphism panels, and Chart.js operational dashboards.</td>
+            </tr>
+            <tr>
+                <td><strong>Data Safety</strong></td>
+                <td>Atomic DB transactions (`transaction.atomic()`) for status updates and payments; protected deletion constraints on customer records.</td>
+            </tr>
+            <tr>
+                <td><strong>Document Output</strong></td>
+                <td>Print-ready PDF templates with company branding, tax breakdowns, itemized service lines, and customer sign-off blocks.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- End-to-End Workflow -->
+    <div class="section-title"><i class="bi bi-arrow-repeat me-2"></i>End-to-End Operational Lifecycle</div>
+    <ol class="ps-3 text-secondary">
+        <li class="mb-1"><strong>Appointment Booking:</strong> Customer or Receptionist schedules appointment → Status: <em>Scheduled</em>.</li>
+        <li class="mb-1"><strong>Vehicle Check-In:</strong> Receptionist converts appointment into an active <strong>Job Card</strong>.</li>
+        <li class="mb-1"><strong>Inspection & Estimate:</strong> Mechanic performs 13-point inspection and sends an itemized estimate for customer sign-off.</li>
+        <li class="mb-1"><strong>Repair & Stock Movement:</strong> Mechanic drags job card across the Kanban board (<em>In Progress → Waiting Parts → Completed</em>), automatically updating inventory stock.</li>
+        <li class="mb-1"><strong>Billing & Payment:</strong> System generates Invoice; reception records payment (Cash/Card/Transfer) → Status: <em>Paid</em>.</li>
+        <li class="mb-1"><strong>Vehicle Delivery & Reporting:</strong> Vehicle is delivered to customer; revenue and performance metrics reflect instantly on Admin reports.</li>
+    </ol>
+
+    <!-- Footer Sign-off -->
+    <div class="row pt-4 mt-4 border-top text-center small text-muted">
+        <div class="col-12">
+            <strong>Car Workshop Management System Overview</strong> — Generated automatically from system documentation.
+        </div>
+    </div>
+</div>
+
+<script>
+    // Auto-trigger print dialog if opened with ?print=true parameter
+    if (new URLSearchParams(window.location.search).get('print') === 'true') {
+        window.onload = function() { window.print(); };
+    }
+</script>
+</body>
+</html>

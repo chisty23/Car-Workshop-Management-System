@@ -1,0 +1,132 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Invoices{% endblock %}
+{% block content %}
+<div class="page-fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2"><i class="bi bi-receipt text-teal"></i> Finance Ledger</span>
+            <h1 class="hero-title h3 fw-bold mb-0">{{ page_title }}</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <!-- View Switcher -->
+            <div class="btn-group btn-group-sm" role="group">
+                <button type="button" class="btn btn-outline-light active" id="viewCardsBtn" onclick="switchToCards()"><i class="bi bi-grid-fill me-1"></i> Visual Cards</button>
+                <button type="button" class="btn btn-outline-light" id="viewTableBtn" onclick="switchToTable()"><i class="bi bi-table me-1"></i> Table View</button>
+            </div>
+            {% if create_url %}
+                <a class="btn btn-primary btn-sm" href="{{ create_url }}"><i class="bi bi-plus-lg me-1"></i> Create Invoice</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- VISUAL CARDS VIEW -->
+    <div id="cardsView" class="row g-3 mb-4">
+        {% for inv in items %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card app-card p-4 h-100 border-start border-4 border-{% if inv.status == 'paid' %}success{% elif inv.status == 'partially_paid' %}warning{% else %}secondary{% endif %}">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="font-mono text-accent fw-bold fs-6">{{ inv.invoice_number }}</span>
+                        <span class="badge bg-{% if inv.status == 'paid' %}success{% elif inv.status == 'partially_paid' %}warning{% else %}secondary{% endif %} text-capitalize px-3 py-1">{{ inv.get_status_display }}</span>
+                    </div>
+
+                    <div class="fw-bold fs-5 text-white mb-1">{{ inv.job_card.vehicle.brand }} {{ inv.job_card.vehicle.model_name }}</div>
+                    <div class="text-xs text-muted mb-3 font-mono">Reg: <strong class="text-white">{{ inv.job_card.vehicle.registration_number }}</strong> | Customer: {{ inv.job_card.customer.full_name }}</div>
+
+                    <div class="p-3 bg-dark bg-opacity-50 rounded-3 mb-3 text-xs border border-secondary border-opacity-25">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Subtotal:</span>
+                            <span class="text-white font-mono">${{ inv.subtotal }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Tax:</span>
+                            <span class="text-muted font-mono">${{ inv.tax_amount }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between pt-2 border-top border-secondary border-opacity-25 fw-bold fs-6">
+                            <span class="text-white">Total Amount:</span>
+                            <span class="text-success font-mono">${{ inv.total_amount }}</span>
+                        </div>
+                        {% if inv.balance_due > 0 %}
+                            <div class="d-flex justify-content-between mt-1 text-danger fw-bold">
+                                <span>Balance Due:</span>
+                                <span class="font-mono">${{ inv.balance_due }}</span>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-auto pt-2 border-top border-secondary border-opacity-25">
+                        {% if inv.status != 'paid' and inv.status != 'void' %}
+                            <a class="btn btn-success btn-sm flex-grow-1" href="{% url 'billing:record_payment' inv.pk %}"><i class="bi bi-cash-coin me-1"></i>Pay</a>
+                        {% endif %}
+                        <a class="btn btn-outline-info btn-sm flex-grow-1" href="{% url 'billing:invoice_print' inv.pk %}" target="_blank"><i class="bi bi-printer me-1"></i>Print Receipt</a>
+                        <a class="btn btn-outline-light btn-sm" href="{% url 'billing:edit' inv.pk %}"><i class="bi bi-pencil"></i></a>
+                        <a class="btn btn-outline-danger btn-sm" href="{% url 'billing:delete' inv.pk %}"><i class="bi bi-trash"></i></a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="card app-card text-center py-5 text-muted">
+                    <i class="bi bi-receipt fs-1 mb-2"></i>
+                    <div>No invoices found.</div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- DATA TABLE VIEW (TOGGLEABLE) -->
+    <div id="tableView" class="card app-card d-none">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            {% for header in headers %}
+                                <th scope="col">{{ header }}</th>
+                            {% endfor %}
+                            {% if actions %}
+                                <th scope="col" class="text-end">Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                {% for cell in row.cells %}
+                                    <td>{{ cell }}</td>
+                                {% endfor %}
+                                {% if actions %}
+                                    <td class="text-end text-nowrap">
+                                        {% if row.pay_url %}<a class="btn btn-success btn-sm me-1" href="{{ row.pay_url }}"><i class="bi bi-cash-coin me-1"></i>Pay</a>{% endif %}
+                                        {% if row.print_url %}<a class="btn btn-outline-info btn-sm me-1" href="{{ row.print_url }}" target="_blank"><i class="bi bi-printer me-1"></i>Print</a>{% endif %}
+                                        {% if row.edit_url %}<a class="btn btn-outline-light btn-sm me-1" href="{{ row.edit_url }}">Edit</a>{% endif %}
+                                        {% if row.delete_url %}<a class="btn btn-outline-danger btn-sm me-1" href="{{ row.delete_url }}">Delete</a>{% endif %}
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="{{ headers|length|add:actions }}" class="text-center py-5"><div class="empty-state">No invoices found.</div></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function switchToCards() {
+    document.getElementById('cardsView').classList.remove('d-none');
+    document.getElementById('tableView').classList.add('d-none');
+    document.getElementById('viewCardsBtn').classList.add('active');
+    document.getElementById('viewTableBtn').classList.remove('active');
+}
+function switchToTable() {
+    document.getElementById('cardsView').classList.add('d-none');
+    document.getElementById('tableView').classList.remove('d-none');
+    document.getElementById('viewCardsBtn').classList.remove('active');
+    document.getElementById('viewTableBtn').classList.add('active');
+}
+</script>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Receptionist Express Desk{% endblock %}
+{% block content %}
+<div class="page-fade-in">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2"><i class="bi bi-headset text-primary"></i> Reception Desk</span>
+            <h1 class="hero-title h3 fw-bold mb-0">Receptionist Customer Intake Console</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#expressIntakeModal"><i class="bi bi-lightning-charge me-1"></i> Express 60-Sec Intake</button>
+            <a class="btn btn-outline-light btn-sm" href="{% url 'appointments:create' %}"><i class="bi bi-calendar-plus me-1"></i> New Appointment</a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Express 60-Second Walk-In Intake Card -->
+        <div class="col-lg-5">
+            <div class="card app-card hero-panel h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <h5 class="fw-bold mb-0 text-white"><i class="bi bi-lightning-charge text-warning me-2"></i>Express Walk-In Intake</h5>
+                        <span class="badge bg-warning text-dark font-mono text-xs">60 SECONDS</span>
+                    </div>
+                    <form method="post" action="{% url 'accounts:receptionist_dashboard' %}">
+                        {% csrf_token %}
+                        <div class="mb-2">
+                            <label class="form-label text-xs mb-1">Customer Name</label>
+                            {{ intake_form.customer_name }}
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label text-xs mb-1">Phone Number</label>
+                                {{ intake_form.customer_phone }}
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-xs mb-1">Vehicle Reg No</label>
+                                {{ intake_form.registration_number }}
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label text-xs mb-1">Make / Brand</label>
+                                {{ intake_form.brand }}
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-xs mb-1">Model Name</label>
+                                {{ intake_form.model_name }}
+                            </div>
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label text-xs mb-1">Assign Mechanic</label>
+                                {{ intake_form.assigned_mechanic }}
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label text-xs mb-1">Service Bay</label>
+                                {{ intake_form.bay_number }}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-xs mb-1">Customer Complaint</label>
+                            {{ intake_form.complaint }}
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-check-circle me-1"></i> Register & Create Job Card</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Appointments & Pickup Desk -->
+        <div class="col-lg-7">
+            <div class="d-flex flex-column gap-4">
+                <!-- Today's Appointment Desk -->
+                <div class="card app-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0"><i class="bi bi-calendar-event me-2 text-info"></i>Today's Appointment Queue</h5>
+                            <a href="{% url 'appointments:dashboard' %}" class="btn btn-outline-light btn-sm">All Appointments</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle text-xs mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Appt No</th>
+                                        <th>Customer</th>
+                                        <th>Vehicle</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for appt in today_appointments %}
+                                    <tr>
+                                        <td class="fw-bold text-teal">{{ appt.appointment_time|time:"H:i" }}</td>
+                                        <td><code>{{ appt.appointment_number }}</code></td>
+                                        <td>{{ appt.customer.full_name }}</td>
+                                        <td>{{ appt.vehicle.registration_number }}</td>
+                                        <td><span class="badge bg-primary text-capitalize">{{ appt.get_status_display }}</span></td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-3 text-muted">No appointments scheduled for today.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ready for Pickup & Payment Counter -->
+                <div class="card app-card">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0"><i class="bi bi-key me-2 text-success"></i>Vehicles Ready for Pickup & Payment</h5>
+                            <a href="{% url 'billing:dashboard' %}" class="btn btn-outline-light btn-sm">Billing Counter</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle text-xs mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Job Card</th>
+                                        <th>Customer</th>
+                                        <th>Vehicle</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for job in ready_for_pickup %}
+                                    <tr>
+                                        <td class="fw-bold text-accent">{{ job.job_number }}</td>
+                                        <td>{{ job.customer.full_name }}</td>
+                                        <td>{{ job.vehicle.registration_number }}</td>
+                                        <td><span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Completed</span></td>
+                                        <td class="text-end">
+                                            {% if job.invoice %}
+                                            <a class="btn btn-success btn-sm py-1 px-2" href="{% url 'billing:record_payment' job.invoice.pk %}"><i class="bi bi-cash-coin me-1"></i>Pay & Release</a>
+                                            {% else %}
+                                            <a class="btn btn-outline-info btn-sm py-1 px-2" href="{% url 'jobcards:inspection_print' job.pk %}" target="_blank">Print Sheet</a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-3 text-muted">No completed jobs waiting for customer pickup.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

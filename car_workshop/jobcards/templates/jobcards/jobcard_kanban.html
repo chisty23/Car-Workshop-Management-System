@@ -1,0 +1,146 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="page-fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2"><i class="bi bi-kanban"></i> Visual Workflow</span>
+            <h1 class="hero-title h3 fw-bold mb-0">Job Cards Kanban Board</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-light" href="{{ list_url }}"><i class="bi bi-table me-1"></i> Table View</a>
+            <a class="btn btn-primary" href="{{ create_url }}"><i class="bi bi-plus-lg me-1"></i> New Job Card</a>
+        </div>
+    </div>
+
+    <!-- Toast Notification container -->
+    <div id="kanban-toast-container" class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;"></div>
+
+    <div class="kanban-board-wrapper d-flex gap-3 overflow-x-auto pb-4">
+        {% for col in columns %}
+        <div class="kanban-column flex-shrink-0" style="width: 310px;" data-status="{{ col.code }}">
+            <div class="kanban-column-header d-flex justify-content-between align-items-center p-3 rounded-top-3 border-bottom border-opacity-25" style="background: rgba(15, 23, 42, 0.85);">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-{{ col.badge }} rounded-pill px-2 py-1">{{ col.count }}</span>
+                    <h6 class="fw-bold mb-0 text-capitalize">{{ col.label }}</h6>
+                </div>
+            </div>
+            <div class="kanban-cards-container p-2 d-flex flex-column gap-2 rounded-bottom-3 min-vh-50" style="background: rgba(2, 6, 23, 0.4); min-height: 480px;">
+                {% for card in col.cards %}
+                <div class="kanban-card card app-card shadow-sm p-3 cursor-grab" draggable="true" data-card-id="{{ card.pk }}" id="kanban-card-{{ card.pk }}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="font-mono text-xs fw-bold text-accent">{{ card.job_number }}</span>
+                        <a href="{% url 'jobcards:edit' card.pk %}" class="text-muted text-hover-white text-xs"><i class="bi bi-pencil"></i></a>
+                    </div>
+                    <div class="fw-bold text-sm mb-1 text-truncate">{{ card.customer.full_name }}</div>
+                    <div class="text-xs text-muted mb-2"><i class="bi bi-car-front me-1"></i>{{ card.vehicle.brand }} {{ card.vehicle.model_name }} ({{ card.vehicle.registration_number }})</div>
+                    {% if card.complaint %}
+                        <div class="text-xs text-muted bg-dark bg-opacity-40 p-2 rounded mb-2 text-truncate" title="{{ card.complaint }}">
+                            {{ card.complaint }}
+                        </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between align-items-center mb-2 text-xs">
+                        <span class="badge bg-secondary bg-opacity-25 text-info border border-info border-opacity-25"><i class="bi bi-geo-alt me-1"></i>{{ card.get_bay_number_display }}</span>
+                        {% if card.labor_hours %}<span class="text-muted"><i class="bi bi-clock me-1"></i>{{ card.labor_hours }} hrs</span>{% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25 text-xs text-muted">
+                        <span><i class="bi bi-person-badge me-1"></i>{{ card.assigned_mechanic.username|default:"Unassigned" }}</span>
+                        {% if card.estimated_cost %}<span class="fw-semibold text-success">${{ card.estimated_cost }}</span>{% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="kanban-empty-dropzone text-center py-4 text-muted text-xs border border-dashed rounded opacity-50">
+                    Drop items here
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    let draggedCard = null;
+
+    document.querySelectorAll('.kanban-card').forEach(card => {
+        card.addEventListener('dragstart', function(e) {
+            draggedCard = this;
+            this.classList.add('opacity-50', 'border-primary');
+            e.dataTransfer.setData('text/plain', this.dataset.cardId);
+            e.dataTransfer.effectAllowed = 'move';
+        });
+
+        card.addEventListener('dragend', function() {
+            this.classList.remove('opacity-50', 'border-primary');
+            draggedCard = null;
+        });
+    });
+
+    document.querySelectorAll('.kanban-column').forEach(column => {
+        const dropZone = column.querySelector('.kanban-cards-container');
+
+        dropZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            this.classList.add('bg-primary', 'bg-opacity-10');
+        });
+
+        dropZone.addEventListener('dragleave', function() {
+            this.classList.remove('bg-primary', 'bg-opacity-10');
+        });
+
+        dropZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.classList.remove('bg-primary', 'bg-opacity-10');
+
+            if (!draggedCard) return;
+
+            const cardId = draggedCard.dataset.cardId;
+            const newStatus = column.dataset.status;
+            const container = this;
+
+            // Remove placeholder if present
+            const emptyZone = container.querySelector('.kanban-empty-dropzone');
+            if (emptyZone) emptyZone.remove();
+
+            // Append card visually first
+            container.appendChild(draggedCard);
+
+            // Send AJAX update to backend
+            fetch(`/jobcards/${cardId}/kanban-update/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ status: newStatus })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showKanbanToast(`Job Card status updated to "${data.status_display}"`, 'success');
+                } else {
+                    showKanbanToast(data.error || 'Failed to update status', 'danger');
+                    window.location.reload();
+                }
+            })
+            .catch(err => {
+                showKanbanToast('Network error updating status', 'danger');
+                window.location.reload();
+            });
+        });
+    });
+
+    function showKanbanToast(message, type) {
+        const container = document.getElementById('kanban-toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-bg-${type} border-0 show`;
+        toast.setAttribute('role', 'alert');
+        toast.innerHTML = `<div class="d-flex"><div class="toast-body">${message}</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>`;
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 4000);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center page-fade-in">
+    <div class="col-lg-8 col-xl-7">
+        <div class="card app-card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                    <div>
+                        <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-car-front text-teal" style="color:var(--app-accent);"></i> Virtual Garage
+                        </span>
+                        <h1 class="hero-title h4 fw-bold mb-0 text-white">{{ page_title }}</h1>
+                    </div>
+                    <a href="{{ cancel_url }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Garage
+                    </a>
+                </div>
+
+                {% if form.errors %}
+                <div class="alert alert-danger shadow-sm mb-4" role="alert">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <h6 class="alert-heading fw-bold mb-0">Please correct the following errors:</h6>
+                    </div>
+                    <ul class="mb-0 small ps-3">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>
+                                    {% if field != '__all__' %}
+                                        <strong>{{ field|capfirst }}:</strong>
+                                    {% endif %}
+                                    {{ error }}
+                                </li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="post" novalidate class="vstack gap-3">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="id_registration_number" class="form-label text-white small fw-medium">
+                                Registration Number <span class="text-danger">*</span>
+                            </label>
+                            {{ form.registration_number }}
+                            {% if form.registration_number.errors %}
+                                <div class="text-danger small mt-1">{{ form.registration_number.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_brand" class="form-label text-white small fw-medium">
+                                Vehicle Make / Brand <span class="text-danger">*</span>
+                            </label>
+                            {{ form.brand }}
+                            {% if form.brand.errors %}
+                                <div class="text-danger small mt-1">{{ form.brand.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_model_name" class="form-label text-white small fw-medium">
+                                Model Name <span class="text-danger">*</span>
+                            </label>
+                            {{ form.model_name }}
+                            {% if form.model_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.model_name.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_manufacture_year" class="form-label text-white small fw-medium">
+                                Manufacture Year
+                            </label>
+                            {{ form.manufacture_year }}
+                            {% if form.manufacture_year.errors %}
+                                <div class="text-danger small mt-1">{{ form.manufacture_year.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_fuel_type" class="form-label text-white small fw-medium">
+                                Fuel Type
+                            </label>
+                            {{ form.fuel_type }}
+                            {% if form.fuel_type.errors %}
+                                <div class="text-danger small mt-1">{{ form.fuel_type.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_color" class="form-label text-white small fw-medium">
+                                Vehicle Color
+                            </label>
+                            {{ form.color }}
+                            {% if form.color.errors %}
+                                <div class="text-danger small mt-1">{{ form.color.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_engine_number" class="form-label text-white small fw-medium">
+                                Engine Number
+                            </label>
+                            {{ form.engine_number }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="id_chassis_number" class="form-label text-white small fw-medium">
+                                Chassis / VIN Number
+                            </label>
+                            {{ form.chassis_number }}
+                        </div>
+
+                        <div class="col-12">
+                            <label for="id_notes" class="form-label text-white small fw-medium">
+                                Vehicle Notes / Trim Info
+                            </label>
+                            {{ form.notes }}
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 pt-3 border-top border-secondary border-opacity-25 mt-3">
+                        <button class="btn btn-primary px-4 py-2 fw-semibold" type="submit">
+                            <i class="bi bi-plus-circle me-1"></i> Add Vehicle to Garage
+                        </button>
+                        <a class="btn btn-outline-secondary px-4 py-2" href="{{ cancel_url }}">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

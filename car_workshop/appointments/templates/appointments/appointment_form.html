@@ -1,0 +1,249 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center page-fade-in">
+    <div class="col-lg-10 col-xl-8">
+        <div class="card app-card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-secondary border-opacity-25">
+                    <div>
+                        <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-calendar-check text-teal"></i> Workshop Appointments
+                        </span>
+                        <h1 class="hero-title h4 fw-bold mb-0 text-white">{{ page_title }}</h1>
+                    </div>
+                    <a href="{{ cancel_url }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+                    </a>
+                </div>
+
+                {% if form.errors %}
+                <div class="alert alert-danger shadow-sm mb-4" role="alert">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                        <h6 class="alert-heading fw-bold mb-0">Please correct the following errors:</h6>
+                    </div>
+                    <ul class="mb-0 small ps-3">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <li>
+                                    {% if field != '__all__' %}
+                                        <strong>{{ field|capfirst }}:</strong>
+                                    {% endif %}
+                                    {{ error }}
+                                </li>
+                            {% endfor %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <form method="post" novalidate class="vstack gap-4">
+                    {% csrf_token %}
+
+                    <!-- SECTION 1: Customer & Vehicle -->
+                    <div class="p-3 p-md-4 rounded-3 border border-secondary border-opacity-25" style="background: rgba(255, 255, 255, 0.02);">
+                        <h6 class="text-uppercase text-secondary fw-semibold mb-3 small tracking-wide">
+                            <i class="bi bi-person-badge me-1 text-info"></i> Customer & Vehicle Details
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="id_customer" class="form-label text-white small fw-medium mb-0">
+                                        Customer <span class="text-danger">*</span>
+                                    </label>
+                                    {% if create_customer_url %}
+                                    <a href="{{ create_customer_url }}" target="_blank" class="text-decoration-none text-info small">
+                                        <i class="bi bi-plus-circle me-1"></i>New Customer
+                                    </a>
+                                    {% endif %}
+                                </div>
+                                {{ form.customer }}
+                                {% if form.customer.errors %}
+                                    <div class="text-danger small mt-1">{{ form.customer.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label for="id_vehicle" class="form-label text-white small fw-medium mb-0">
+                                        Vehicle <span class="text-danger">*</span>
+                                    </label>
+                                    {% if create_vehicle_url %}
+                                    <a id="addVehicleLink" href="{{ create_vehicle_url }}" target="_blank" class="text-decoration-none text-info small">
+                                        <i class="bi bi-plus-circle me-1"></i>New Vehicle
+                                    </a>
+                                    {% endif %}
+                                </div>
+                                {{ form.vehicle }}
+                                {% if form.vehicle.errors %}
+                                    <div class="text-danger small mt-1">{{ form.vehicle.errors|join:", " }}</div>
+                                {% endif %}
+
+                                <div id="noVehicleAlert" class="alert alert-warning py-2 px-3 small mt-2 d-none" role="alert">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    <span>This customer has no vehicles registered yet.</span>
+                                    {% if create_vehicle_url %}
+                                    <a id="addVehicleDirect" href="{{ create_vehicle_url }}" target="_blank" class="alert-link ms-1 fw-bold">
+                                        Add vehicle now &rarr;
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 2: Schedule & Assignment -->
+                    <div class="p-3 p-md-4 rounded-3 border border-secondary border-opacity-25" style="background: rgba(255, 255, 255, 0.02);">
+                        <h6 class="text-uppercase text-secondary fw-semibold mb-3 small tracking-wide">
+                            <i class="bi bi-clock-history me-1 text-teal"></i> Schedule & Assignment
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="id_appointment_date" class="form-label text-white small fw-medium">
+                                    Appointment Date <span class="text-danger">*</span>
+                                </label>
+                                {{ form.appointment_date }}
+                                {% if form.appointment_date.errors %}
+                                    <div class="text-danger small mt-1">{{ form.appointment_date.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="id_appointment_time" class="form-label text-white small fw-medium">
+                                    Appointment Time <span class="text-danger">*</span>
+                                </label>
+                                {{ form.appointment_time }}
+                                {% if form.appointment_time.errors %}
+                                    <div class="text-danger small mt-1">{{ form.appointment_time.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="id_assigned_mechanic" class="form-label text-white small fw-medium">
+                                    Assigned Mechanic <span class="text-secondary">(Optional)</span>
+                                </label>
+                                {{ form.assigned_mechanic }}
+                                {% if form.assigned_mechanic.errors %}
+                                    <div class="text-danger small mt-1">{{ form.assigned_mechanic.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="id_status" class="form-label text-white small fw-medium">
+                                    Status <span class="text-danger">*</span>
+                                </label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                    <div class="text-danger small mt-1">{{ form.status.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECTION 3: Reason & Notes -->
+                    <div class="p-3 p-md-4 rounded-3 border border-secondary border-opacity-25" style="background: rgba(255, 255, 255, 0.02);">
+                        <h6 class="text-uppercase text-secondary fw-semibold mb-3 small tracking-wide">
+                            <i class="bi bi-chat-left-text me-1 text-warning"></i> Details & Reason
+                        </h6>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label for="id_reason" class="form-label text-white small fw-medium">
+                                    Reason for Appointment <span class="text-danger">*</span>
+                                </label>
+                                {{ form.reason }}
+                                {% if form.reason.errors %}
+                                    <div class="text-danger small mt-1">{{ form.reason.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-12">
+                                <label for="id_notes" class="form-label text-white small fw-medium">
+                                    Notes <span class="text-secondary">(Optional)</span>
+                                </label>
+                                {{ form.notes }}
+                                {% if form.notes.errors %}
+                                    <div class="text-danger small mt-1">{{ form.notes.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-end align-items-center gap-3 pt-2">
+                        <a href="{{ cancel_url }}" class="btn btn-outline-light px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                            <i class="bi bi-check2-circle me-1"></i> Save Appointment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const customerSelect = document.getElementById('id_customer');
+    const vehicleSelect = document.getElementById('id_vehicle');
+    const noVehicleAlert = document.getElementById('noVehicleAlert');
+    const vehiclesUrl = "{{ vehicles_url|default:'' }}";
+
+    if (!customerSelect || !vehicleSelect || !vehiclesUrl) return;
+
+    const initialVehicleId = "{{ form.vehicle.value|default:'' }}";
+
+    function updateVehicles(customerId, selectedVehicleId) {
+        if (!customerId) {
+            vehicleSelect.innerHTML = '<option value="">---------</option>';
+            if (noVehicleAlert) noVehicleAlert.classList.add('d-none');
+            return;
+        }
+
+        vehicleSelect.disabled = true;
+
+        fetch(`${vehiclesUrl}?customer_id=${encodeURIComponent(customerId)}`)
+            .then(res => res.json())
+            .then(data => {
+                vehicleSelect.innerHTML = '<option value="">---------</option>';
+                const vehicles = data.vehicles || [];
+
+                if (vehicles.length === 0) {
+                    if (noVehicleAlert) noVehicleAlert.classList.remove('d-none');
+                } else {
+                    if (noVehicleAlert) noVehicleAlert.classList.add('d-none');
+                    vehicles.forEach(v => {
+                        const opt = document.createElement('option');
+                        opt.value = v.id;
+                        opt.textContent = v.text;
+                        if (selectedVehicleId && String(v.id) === String(selectedVehicleId)) {
+                            opt.selected = true;
+                        }
+                        vehicleSelect.appendChild(opt);
+                    });
+
+                    // If only one vehicle and none was selected, auto-select it
+                    if (vehicles.length === 1 && !selectedVehicleId) {
+                        vehicleSelect.value = vehicles[0].id;
+                    }
+                }
+            })
+            .catch(err => {
+                console.error('Error fetching vehicles:', err);
+            })
+            .finally(() => {
+                vehicleSelect.disabled = false;
+            });
+    }
+
+    customerSelect.addEventListener('change', function() {
+        updateVehicles(this.value, null);
+    });
+
+    if (customerSelect.value) {
+        updateVehicles(customerSelect.value, initialVehicleId);
+    }
+});
+</script>
+{% endblock %}

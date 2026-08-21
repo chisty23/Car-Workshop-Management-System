@@ -1,0 +1,92 @@
+{% extends 'accounts/base.html' %}
+{% block title %}My Virtual Garage{% endblock %}
+
+{% block content %}
+<div class="page-fade-in">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2">
+                <i class="bi bi-car-front text-teal" style="color:var(--app-accent);"></i> Virtual Garage
+            </span>
+            <h1 class="hero-title h3 fw-bold mb-0">My Vehicles</h1>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a class="btn btn-primary btn-sm" href="{{ create_vehicle_url }}">
+                <i class="bi bi-plus-lg me-1"></i> Add Vehicle
+            </a>
+            <a class="btn btn-outline-info btn-sm" href="{% url 'accounts:customer_request_estimate' %}">
+                <i class="bi bi-file-earmark-plus me-1"></i> Request Quote
+            </a>
+            <a class="btn btn-outline-warning btn-sm" href="{% url 'accounts:customer_request_job' %}">
+                <i class="bi bi-wrench me-1"></i> Report Repair
+            </a>
+            <a class="btn btn-outline-light btn-sm" href="{% url 'accounts:customer_book_appointment' %}">
+                <i class="bi bi-calendar-plus me-1"></i> Book Slot
+            </a>
+        </div>
+    </div>
+
+    <!-- VIRTUAL GARAGE CARDS -->
+    <div class="row g-3">
+        {% for v in vehicles %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card app-card p-4 h-100 position-relative d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-dark border border-secondary text-white font-mono px-3 py-1">{{ v.registration_number }}</span>
+                    <a class="btn btn-outline-info btn-xs" href="{% url 'vehicles:history' v.pk %}" target="_blank">
+                        <i class="bi bi-file-earmark-medical me-1"></i>Passport
+                    </a>
+                </div>
+
+                <div class="fw-bold fs-5 text-white mb-1">{{ v.brand }} {{ v.model_name }}</div>
+                <div class="text-xs text-muted mb-3">
+                    Year: <strong>{{ v.manufacture_year|default:"N/A" }}</strong> | Fuel: <span class="text-capitalize">{{ v.get_fuel_type_display }}</span>
+                    {% if v.color %} | Color: {{ v.color }}{% endif %}
+                </div>
+
+                <!-- AI Health Scorecard Gauge -->
+                {% with h=v.health_score_data %}
+                <div class="p-3 bg-dark bg-opacity-50 rounded-3 mb-3 text-xs border border-secondary border-opacity-25">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold text-white"><i class="bi bi-shield-heart me-1 text-teal"></i>AI Health Score:</span>
+                        <span class="badge {{ h.badge_class }} px-2 py-1 fs-6 font-mono">{{ h.score }}%</span>
+                    </div>
+                    <div class="progress mb-2" style="height: 6px;">
+                        <div class="progress-bar {% if h.score >= 85 %}bg-success{% elif h.score >= 70 %}bg-info{% elif h.score >= 50 %}bg-warning{% else %}bg-danger{% endif %}" role="progressbar" style="width: {{ h.score }}%;"></div>
+                    </div>
+                    <div class="text-muted" style="font-size:0.75rem;">
+                        <i class="bi bi-info-circle me-1 text-info"></i>{{ h.warnings|first|default:"All major vehicle metrics are in nominal operating range." }}
+                    </div>
+                </div>
+                {% endwith %}
+
+                <div class="mt-auto pt-2 border-top border-secondary border-opacity-25 d-flex gap-1">
+                    <a class="btn btn-primary btn-xs flex-grow-1" href="{% url 'accounts:customer_book_appointment' %}">
+                        <i class="bi bi-calendar-plus me-1"></i>Book Slot
+                    </a>
+                    <a class="btn btn-outline-info btn-xs flex-grow-1" href="{% url 'accounts:customer_request_estimate' %}">
+                        <i class="bi bi-file-earmark-plus me-1"></i>Get Quote
+                    </a>
+                    <a class="btn btn-outline-warning btn-xs flex-grow-1" href="{% url 'accounts:customer_request_job' %}">
+                        <i class="bi bi-wrench me-1"></i>Report Issue
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="card app-card text-center py-5 text-muted">
+                <i class="bi bi-car-front fs-1 mb-2"></i>
+                <div class="h5 text-white mb-2">Your Virtual Garage is Empty</div>
+                <p class="text-secondary small mb-3">Add your car to track maintenance, receive AI health updates, and book service appointments.</p>
+                <div>
+                    <a class="btn btn-primary btn-sm px-4 py-2" href="{{ create_vehicle_url }}">
+                        <i class="bi bi-plus-lg me-1"></i> Register Your First Vehicle
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

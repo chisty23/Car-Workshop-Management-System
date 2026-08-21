@@ -1,0 +1,188 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Manager Operations Hub{% endblock %}
+{% block content %}
+<div class="page-fade-in">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="stat-pill mb-2 d-inline-flex align-items-center gap-2"><i class="bi bi-briefcase text-warning"></i> Workshop Management</span>
+            <h1 class="hero-title h3 fw-bold mb-0">Manager Operations Hub</h1>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-light btn-sm" href="{% url 'jobcards:kanban' %}"><i class="bi bi-kanban me-1"></i> Kanban Board</a>
+            <a class="btn btn-primary btn-sm" href="{% url 'jobcards:create' %}"><i class="bi bi-plus-lg me-1"></i> New Job Card</a>
+        </div>
+    </div>
+
+    <!-- Manager Key Metrics -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card app-card p-3">
+                <div class="text-secondary small text-uppercase fw-bold">Active Jobs</div>
+                <div class="fs-3 fw-bold text-primary mt-1">{{ metrics.active_jobs }}</div>
+                <div class="text-xs text-muted mt-1">Currently in progress</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card app-card p-3">
+                <div class="text-secondary small text-uppercase fw-bold">Completed Jobs</div>
+                <div class="fs-3 fw-bold text-success mt-1">{{ metrics.completed_jobs }}</div>
+                <div class="text-xs text-muted mt-1">Ready for billing / pickup</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card app-card p-3">
+                <div class="text-secondary small text-uppercase fw-bold">Low Stock Parts</div>
+                <div class="fs-3 fw-bold text-danger mt-1">{{ low_stock_parts.count }}</div>
+                <div class="text-xs text-muted mt-1">At or below reorder level</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card app-card p-3">
+                <div class="text-secondary small text-uppercase fw-bold">Pending Quotes</div>
+                <div class="fs-3 fw-bold text-warning mt-1">{{ pending_estimates.count }}</div>
+                <div class="text-xs text-muted mt-1">Estimates awaiting sign-off</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Mechanic Workload Allocator -->
+        <div class="col-lg-6">
+            <div class="card app-card h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-people me-2 text-info"></i>Mechanic Workload Allocation</h5>
+                    <div class="d-flex flex-column gap-3">
+                        {% for mech in mechanics_workload %}
+                        <div>
+                            <div class="d-flex justify-content-between text-xs mb-1">
+                                <span class="fw-semibold">{{ mech.get_full_name|default:mech.username }}</span>
+                                <span class="badge bg-{% if mech.active_jobs >= 4 %}danger{% elif mech.active_jobs >= 2 %}warning{% else %}success{% endif %}">
+                                    {{ mech.active_jobs }} Active Jobs
+                                </span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-{% if mech.active_jobs >= 4 %}danger{% elif mech.active_jobs >= 2 %}warning{% else %}success{% endif %}" style="width: {% if mech.active_jobs >= 5 %}100%{% else %}{{ mech.active_jobs|add:mech.active_jobs }}0%{% endif %};"></div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="empty-state">No mechanics configured in system.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Inventory Stockout & Velocity Forecaster -->
+        <div class="col-lg-6">
+            <div class="card app-card h-100 hero-panel">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-white"><i class="bi bi-cpu-fill me-2 text-teal"></i>AI Stockout & Velocity Forecaster</h5>
+                        <a href="{% url 'inventory:dashboard' %}" class="btn btn-outline-light btn-sm">Parts Hub</a>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover text-xs align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Part</th>
+                                    <th>Stock</th>
+                                    <th>Stockout In</th>
+                                    <th>AI Recommended Order</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for f in inventory_forecast %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-white">{{ f.part.name }}</div>
+                                        <div class="text-muted font-mono">{{ f.part.part_number }}</div>
+                                    </td>
+                                    <td><span class="badge {{ f.badge_class }}">{{ f.current_stock }}</span></td>
+                                    <td>
+                                        {% if f.risk_level == 'critical' %}
+                                            <span class="badge bg-danger fw-bold"><i class="bi bi-clock-history me-1"></i>{{ f.days_until_stockout }} days</span>
+                                        {% elif f.risk_level == 'warning' %}
+                                            <span class="badge bg-warning text-dark"><i class="bi bi-clock-history me-1"></i>{{ f.days_until_stockout }} days</span>
+                                        {% else %}
+                                            <span class="text-muted">{{ f.days_until_stockout }} days</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if f.recommended_reorder_qty > 0 %}
+                                            <strong class="text-success">+{{ f.recommended_reorder_qty }} units</strong>
+                                            <div class="text-muted" style="font-size:0.65rem;">Est. Cost: ${{ f.estimated_reorder_cost }}</div>
+                                        {% else %}
+                                            <span class="text-muted">Optimal</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <a class="btn btn-outline-info btn-xs" href="{% url 'inventory:dashboard' %}">Order</a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-muted">No inventory data available for forecasting.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Estimates Queue -->
+    <div class="card app-card">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-file-earmark-text me-2 text-warning"></i>Estimates Pending Approval</h5>
+                <a href="{% url 'billing:estimate_dashboard' %}" class="btn btn-outline-light btn-sm">All Estimates</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-xs mb-0">
+                    <thead>
+                        <tr>
+                            <th>Estimate No</th>
+                            <th>Customer</th>
+                            <th>Vehicle</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for est in pending_estimates %}
+                        <tr>
+                            <td class="fw-bold"><span class="font-mono text-accent">{{ est.estimate_number }}</span></td>
+                            <td>{{ est.customer.full_name }}</td>
+                            <td>{{ est.vehicle.registration_number }}</td>
+                            <td>
+                                <span class="badge {% if est.status == 'approved' %}bg-success{% elif est.status == 'converted' %}bg-info{% elif est.status == 'draft' %}bg-secondary text-white{% else %}bg-warning text-dark{% endif %}">
+                                    {{ est.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="fw-bold text-success font-mono">${{ est.total }}</td>
+                            <td class="text-end">
+                                <a class="btn btn-outline-primary btn-sm me-1" href="{% url 'billing:estimate_approve' est.pk %}">Approve</a>
+                                <a class="btn btn-outline-info btn-sm me-1" href="{% url 'billing:estimate_print' est.pk %}" target="_blank">Print</a>
+                                <a class="btn btn-outline-light btn-sm" href="{% url 'billing:estimate_edit' est.pk %}">Edit</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                <div>No pending estimates requiring action.</div>
+                                <a class="btn btn-primary btn-sm mt-2" href="{% url 'billing:estimate_create' %}"><i class="bi bi-plus-lg me-1"></i>Create New Estimate</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
