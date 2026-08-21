@@ -134,10 +134,12 @@ DATABASES = {
 
 if os.getenv('DJANGO_USE_SQLITE') in ('1', 'true', 'True') or os.getenv('USE_SQLITE') in ('1', 'true', 'True') or os.getenv('DJANGO_USE_SQLITE_TESTS') == '1' or any(command in {'test', 'pytest'} for command in sys.argv[1:]):
     sqlite_db_name = 'test_db.sqlite3' if (os.getenv('DJANGO_USE_SQLITE_TESTS') == '1' or any(command in {'test', 'pytest'} for command in sys.argv[1:])) else 'db.sqlite3'
+    db_path = ('/tmp/' + sqlite_db_name) if os.getenv('VERCEL') == '1' else (BASE_DIR / sqlite_db_name)
     DATABASES['default'] = {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / sqlite_db_name,
+        'NAME': db_path,
     }
+
 
 
 
