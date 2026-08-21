@@ -44,10 +44,10 @@ _load_env_file(BASE_DIR / '.env')
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-+vejx3(tt3hju*ly13drecg367ku^k8702wg^=xelki(uh&#g^')
-DEBUG = os.getenv('DJANGO_DEBUG', 'True').lower() in ('true', '1', 't')
+DEBUG = os.getenv('DJANGO_DEBUG', 'False').lower() in ('true', '1', 't')
 
 _allowed = os.getenv('ALLOWED_HOSTS', '')
-ALLOWED_HOSTS = [h.strip() for h in _allowed.split(',') if h.strip()] if _allowed else ['*'] if DEBUG else []
+ALLOWED_HOSTS = [h.strip() for h in _allowed.split(',') if h.strip()] if _allowed else ['*']
 
 # Security settings
 SECURE_BROWSER_XSS_FILTER = True
@@ -94,7 +94,16 @@ _csrf = os.getenv('CSRF_TRUSTED_ORIGINS', '')
 CSRF_TRUSTED_ORIGINS = (
     [c.strip() for c in _csrf.split(',') if c.strip()]
     if _csrf
-    else ['https://*.onrender.com', 'https://*.railway.app', 'https://*.herokuapp.com', 'http://127.0.0.1', 'http://localhost']
+    else [
+        'https://*.onrender.com',
+        'https://*.koyeb.app',
+        'https://*.vercel.app',
+        'https://*.railway.app',
+        'https://*.herokuapp.com',
+        'https://*.pythonanywhere.com',
+        'http://127.0.0.1',
+        'http://localhost',
+    ]
 )
 
 
@@ -118,27 +127,29 @@ TEMPLATES = [
 WSGI_APPLICATION = 'car_workshop.wsgi.application'
 
 
-# Database
-# https://docs.djangoproject.com/en/6.0/ref/settings/#databases
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('POSTGRES_DB', 'car_workshop_db'),
-        'USER': os.getenv('POSTGRES_USER', 'workshop_user'),
-        'PASSWORD': os.getenv('POSTGRES_PASSWORD', '12345'),
-        'HOST': os.getenv('POSTGRES_HOST', 'localhost'),
-        'PORT': os.getenv('POSTGRES_PORT', '5432'),
+# Database Configuration
+# Automatically use PostgreSQL if external host/credentials are given; otherwise default to SQLite
+if os.getenv('POSTGRES_HOST') and os.getenv('POSTGRES_HOST') not in ('localhost', '127.0.0.1', ''):
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': os.getenv('POSTGRES_DB', 'car_workshop_db'),
+            'USER': os.getenv('POSTGRES_USER', 'workshop_user'),
+            'PASSWORD': os.getenv('POSTGRES_PASSWORD', ''),
+            'HOST': os.getenv('POSTGRES_HOST'),
+            'PORT': os.getenv('POSTGRES_PORT', '5432'),
+        }
     }
-}
-
-if os.getenv('DJANGO_USE_SQLITE') in ('1', 'true', 'True') or os.getenv('USE_SQLITE') in ('1', 'true', 'True') or os.getenv('DJANGO_USE_SQLITE_TESTS') == '1' or any(command in {'test', 'pytest'} for command in sys.argv[1:]):
+else:
     sqlite_db_name = 'test_db.sqlite3' if (os.getenv('DJANGO_USE_SQLITE_TESTS') == '1' or any(command in {'test', 'pytest'} for command in sys.argv[1:])) else 'db.sqlite3'
     db_path = ('/tmp/' + sqlite_db_name) if os.getenv('VERCEL') == '1' else (BASE_DIR / sqlite_db_name)
-    DATABASES['default'] = {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': db_path,
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': db_path,
+        }
     }
+
 
 
 
