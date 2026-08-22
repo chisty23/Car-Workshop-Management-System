@@ -6,6 +6,7 @@ import re
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from django.conf import settings
 from django.db import transaction
 
 from .models import ChatHistory

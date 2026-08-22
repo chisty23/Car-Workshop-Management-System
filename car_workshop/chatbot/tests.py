@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from .retrieval import build_retrieval_context, detect_intents
+from chatbot.retrieval import build_retrieval_context, detect_intents
 
 
 User = get_user_model()
