@@ -244,7 +244,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Firebase Sync Settings (Safely disabled in production if key is missing)
 FIREBASE_CREDENTIALS_PATH = os.getenv(
     'FIREBASE_CREDENTIALS_PATH',
-    str(BASE_DIR / 'cse309309-firebase-adminsdk-fbsvc-8a1bc37f03.json')
+    str(BASE_DIR / 'firebase_key.json')
 )
 FIREBASE_CREDENTIALS_JSON = os.getenv('FIREBASE_CREDENTIALS_JSON', '')
 _firebase_key_exists = (
