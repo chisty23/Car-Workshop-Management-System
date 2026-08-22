@@ -67,7 +67,7 @@
 
         <!-- Vehicle Details Card -->
         <div class="row g-3 mb-4">
-            <div class="col-6">
+            <div class="col-12 col-md-6">
                 <div class="info-box h-100">
                     <h6 class="text-uppercase text-muted small fw-bold mb-2">Vehicle Specification</h6>
                     <div class="fw-bold fs-5 text-dark">{{ vehicle.brand }} {{ vehicle.model_name }}</div>
@@ -77,7 +77,7 @@
                     {% if vehicle.engine_number %}<div class="small text-secondary">Engine No: <code>{{ vehicle.engine_number }}</code></div>{% endif %}
                 </div>
             </div>
-            <div class="col-6">
+            <div class="col-12 col-md-6">
                 <div class="info-box h-100">
                     <h6 class="text-uppercase text-muted small fw-bold mb-2">Owner Information & Metrics</h6>
                     <div class="fw-bold fs-5 text-dark">{{ customer.full_name }}</div>

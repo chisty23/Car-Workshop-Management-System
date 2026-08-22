@@ -9,14 +9,14 @@
             <h1 class="hero-title h3 fw-bold mb-0">Receptionist Customer Intake Console</h1>
         </div>
         <div class="d-flex align-items-center gap-2">
-            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#expressIntakeModal"><i class="bi bi-lightning-charge me-1"></i> Express 60-Sec Intake</button>
+            <a class="btn btn-primary btn-sm" href="#expressIntakeCard"><i class="bi bi-lightning-charge me-1"></i> Express 60-Sec Intake</a>
             <a class="btn btn-outline-light btn-sm" href="{% url 'appointments:create' %}"><i class="bi bi-calendar-plus me-1"></i> New Appointment</a>
         </div>
     </div>
 
     <div class="row g-4 mb-4">
         <!-- Express 60-Second Walk-In Intake Card -->
-        <div class="col-lg-5">
+        <div class="col-lg-5" id="expressIntakeCard">
             <div class="card app-card hero-panel h-100">
                 <div class="card-body p-4">
                     <div class="d-flex align-items-center justify-content-between mb-3">

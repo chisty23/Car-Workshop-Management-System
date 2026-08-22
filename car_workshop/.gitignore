@@ -10,7 +10,8 @@ env/
 # Django
 db.sqlite3
 /media/
-/static/
+staticfiles/
+/staticfiles/
 *.mo
 
 # IDE

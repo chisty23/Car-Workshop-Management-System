@@ -3,6 +3,7 @@
     const input = document.getElementById('chat-input');
     const chatWindow = document.getElementById('chat-window');
     const sendButton = document.getElementById('chat-send');
+    const hintButtons = document.querySelectorAll('.hint-card[data-prompt]');
 
     if (!form || !input || !chatWindow || !sendButton) {
         return;
@@ -15,7 +16,7 @@
     }
 
     function escapeHtml(value) {
-        return value
+        return String(value)
             .replaceAll('&', '&amp;')
             .replaceAll('<', '&lt;')
             .replaceAll('>', '&gt;')
@@ -28,7 +29,7 @@
         wrapper.className = `message ${role === 'user' ? 'message-user' : 'message-bot'}`;
         wrapper.innerHTML = `
             <div class="message-bubble">
-                <div class="message-label">${role === 'user' ? 'You' : 'Assistant'}</div>
+                <div class="message-label">${role === 'user' ? 'You' : 'AI Assistant'}</div>
                 <div>${escapeHtml(text).replace(/\n/g, '<br>')}</div>
             </div>
         `;
@@ -36,15 +37,8 @@
         scrollToBottom();
     }
 
-    scrollToBottom();
-
-    form.addEventListener('submit', async (event) => {
-        event.preventDefault();
-
-        const question = input.value.trim();
-        if (!question) {
-            return;
-        }
+    async function sendQuestion(question) {
+        if (!question) return;
 
         input.value = '';
         sendButton.disabled = true;
@@ -74,6 +68,27 @@
             sendButton.disabled = false;
             input.disabled = false;
             input.focus();
+            scrollToBottom();
+        }
+    }
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const question = input.value.trim();
+        if (question) {
+            sendQuestion(question);
         }
     });
+
+    hintButtons.forEach(btn => {
+        btn.addEventListener('click', function () {
+            const prompt = this.getAttribute('data-prompt');
+            if (prompt) {
+                input.value = prompt;
+                sendQuestion(prompt);
+            }
+        });
+    });
+
+    scrollToBottom();
 })();

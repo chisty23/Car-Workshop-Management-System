@@ -31,15 +31,15 @@
                         <span>{{ invoice.job_card.vehicle.brand }} {{ invoice.job_card.vehicle.model_name }} ({{ invoice.job_card.vehicle.registration_number }})</span>
                     </div>
                     <hr class="my-2 border-secondary border-opacity-25">
-                    <div class="col-4">
+                    <div class="col-12 col-sm-4">
                         <span class="text-muted d-block">Total Invoice</span>
                         <span class="fw-bold">${{ invoice.total_amount|floatformat:2 }}</span>
                     </div>
-                    <div class="col-4 text-center">
+                    <div class="col-6 col-sm-4 text-sm-center">
                         <span class="text-muted d-block">Paid to Date</span>
                         <span class="text-success fw-bold">${{ invoice.amount_paid|floatformat:2 }}</span>
                     </div>
-                    <div class="col-4 text-end">
+                    <div class="col-6 col-sm-4 text-end">
                         <span class="text-muted d-block">Balance Due</span>
                         <span class="text-warning fw-bold">${{ invoice.balance_due|floatformat:2 }}</span>
                     </div>
