@@ -45,11 +45,11 @@ class Command(BaseCommand):
                 'is_staff': True,
             }
         )
-        manager_user.set_password('admin123')
+        manager_user.set_password('amd5566amd.')
         manager_user.role = 'manager'
         manager_user.is_staff = True
         manager_user.save()
-        self.stdout.write(self.style.SUCCESS("  [+] Manager user ready (chisty / admin123)"))
+        self.stdout.write(self.style.SUCCESS("  [+] Manager user ready (chisty / amd5566amd.)"))
 
         # 3. Receptionist Account
         rec_user, created = User.objects.get_or_create(
