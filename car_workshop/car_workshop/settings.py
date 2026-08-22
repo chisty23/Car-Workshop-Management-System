@@ -128,8 +128,32 @@ WSGI_APPLICATION = 'car_workshop.wsgi.application'
 
 
 # Database Configuration
-# Automatically use PostgreSQL if external host/credentials are given; otherwise default to SQLite
-if os.getenv('POSTGRES_HOST') and os.getenv('POSTGRES_HOST') not in ('localhost', '127.0.0.1', ''):
+# Automatically use PostgreSQL if DATABASE_URL or external host/credentials are given; otherwise default to SQLite
+db_url = os.getenv('DATABASE_URL')
+if db_url:
+    try:
+        import dj_database_url
+        DATABASES = {
+            'default': dj_database_url.config(
+                default=db_url,
+                conn_max_age=600,
+                conn_health_checks=True,
+            )
+        }
+    except Exception:
+        import urllib.parse as urlparse
+        url = urlparse.urlparse(db_url)
+        DATABASES = {
+            'default': {
+                'ENGINE': 'django.db.backends.postgresql',
+                'NAME': url.path[1:] if url.path else 'car_workshop_db',
+                'USER': url.username or '',
+                'PASSWORD': url.password or '',
+                'HOST': url.hostname or '',
+                'PORT': url.port or '5432',
+            }
+        }
+elif os.getenv('POSTGRES_HOST') and os.getenv('POSTGRES_HOST') not in ('localhost', '127.0.0.1', ''):
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',

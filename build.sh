@@ -13,4 +13,8 @@ python manage.py collectstatic --no-input
 echo "Applying database migrations..."
 python manage.py migrate --no-input
 
+echo "Seeding default accounts and catalog items..."
+python manage.py seed_default_data || true
+
 echo "Build finished successfully!"
+

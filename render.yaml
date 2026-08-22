@@ -3,7 +3,7 @@ services:
     name: car-workshop-system
     runtime: python
     buildCommand: "./build.sh"
-    startCommand: "cd car_workshop && gunicorn car_workshop.wsgi:application --bind 0.0.0.0:$PORT"
+    startCommand: "cd car_workshop && python manage.py migrate --no-input && python manage.py seed_default_data && gunicorn car_workshop.wsgi:application --bind 0.0.0.0:$PORT"
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.8
@@ -16,4 +16,7 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: ALLOWED_HOSTS
-        value: ".onrender.com,localhost,127.0.0.1"
+        value: ".onrender.com,localhost,127.0.0.1,*"
+      - key: CSRF_TRUSTED_ORIGINS
+        value: "https://*.onrender.com,https://*.koyeb.app,https://*.vercel.app,https://*.railway.app,http://127.0.0.1,http://localhost"
+

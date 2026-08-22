@@ -402,27 +402,30 @@ def get_upcoming_service_reminders() -> list[dict[str, str]]:
     now = dj_timezone.localdate()
     for v in vehicles:
         last_job = v.jobcards.filter(status='completed').first()
-        days_since = (now - last_job.created_at.date()).days if last_job else 180
+        days_since = (now - last_job.created_at.date()).days if (last_job and last_job.created_at) else 180
+
+        customer_name = v.customer.full_name if v.customer else 'Walk-in Customer'
+        customer_phone = v.customer.phone_number if v.customer else 'N/A'
 
         if days_since > 90:
             reminders.append({
                 'vehicle': f"{v.brand} {v.model_name} ({v.registration_number})",
-                'customer': v.customer.full_name,
-                'phone': v.customer.phone_number,
+                'customer': customer_name,
+                'phone': customer_phone,
                 'service_due': 'Engine Oil & Filter Maintenance',
                 'priority': 'High' if days_since > 150 else 'Medium',
                 'days_overdue': str(max(0, days_since - 90)),
-                'last_serviced': last_job.created_at.strftime('%Y-%m-%d') if last_job else 'No record'
+                'last_serviced': last_job.created_at.strftime('%Y-%m-%d') if (last_job and last_job.created_at) else 'No record'
             })
         if v.fuel_type == 'electric' and days_since > 120:
             reminders.append({
                 'vehicle': f"{v.brand} {v.model_name} ({v.registration_number})",
-                'customer': v.customer.full_name,
-                'phone': v.customer.phone_number,
+                'customer': customer_name,
+                'phone': customer_phone,
                 'service_due': 'EV Battery & High-Voltage Diagnostics',
                 'priority': 'Medium',
                 'days_overdue': str(max(0, days_since - 120)),
-                'last_serviced': last_job.created_at.strftime('%Y-%m-%d') if last_job else 'No record'
+                'last_serviced': last_job.created_at.strftime('%Y-%m-%d') if (last_job and last_job.created_at) else 'No record'
             })
 
     return reminders

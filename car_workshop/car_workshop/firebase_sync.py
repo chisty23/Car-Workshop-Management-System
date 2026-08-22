@@ -237,9 +237,9 @@ def serialize_service(service):
         'name': service.name,
         'description': service.description or '',
         'standard_price': _to_float(service.standard_price),
-        'estimated_minutes': service.estimated_minutes,
         'is_active': service.is_active,
     }
+
 
 
 # ─── GENERIC SYNC DISPATCHER ──────────────────────────────────────────────────
