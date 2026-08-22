@@ -20,7 +20,7 @@ services:
           name: car-workshop-db
           property: connectionString
       - key: FIREBASE_AUTO_SYNC
-        value: "False"
+        value: "True"
       - key: SECRET_KEY
         generateValue: true
       - key: ALLOWED_HOSTS

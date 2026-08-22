@@ -222,7 +222,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = '/media/'
@@ -241,7 +241,7 @@ LOGIN_REDIRECT_URL = 'accounts:dashboard_redirect'  # we'll handle redirection p
 LOGOUT_REDIRECT_URL = 'accounts:login'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Firebase Sync Settings (Safely disabled in production if key is missing)
+# Firebase Sync Settings (Auto-sync enabled by default when credentials exist)
 FIREBASE_CREDENTIALS_PATH = os.getenv(
     'FIREBASE_CREDENTIALS_PATH',
     str(BASE_DIR / 'firebase_key.json')
@@ -253,7 +253,7 @@ _firebase_key_exists = (
     or bool(list(BASE_DIR.glob('*firebase*.json')))
 )
 FIREBASE_AUTO_SYNC = (
-    os.getenv('FIREBASE_AUTO_SYNC', 'False').lower() in ('true', '1', 't')
+    os.getenv('FIREBASE_AUTO_SYNC', 'True').lower() in ('true', '1', 't')
     and _firebase_key_exists
 )
 
