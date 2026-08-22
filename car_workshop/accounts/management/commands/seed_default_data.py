@@ -22,56 +22,66 @@ class Command(BaseCommand):
         now = timezone.now()
         today = now.date()
 
+        # Check if database is already initialized with production data
+        if User.objects.filter(is_superuser=True).exists() and Customer.objects.exists():
+            self.stdout.write(self.style.SUCCESS("  [✓] Database already contains initialized data. Skipping seeding to preserve existing records."))
+            return
+
         # ─── 1. STAKEHOLDER ACCOUNTS ─────────────────────────────────────────
         # Admin Superuser
-        admin_user, _ = User.objects.get_or_create(
+        admin_user, created = User.objects.get_or_create(
             username='admin',
             defaults={'email': 'admin@workshop.com', 'first_name': 'System', 'last_name': 'Admin', 'role': 'admin', 'is_staff': True, 'is_superuser': True}
         )
-        admin_user.set_password('admin123')
-        admin_user.role = 'admin'
-        admin_user.is_staff = True
-        admin_user.is_superuser = True
-        admin_user.save()
+        if created:
+            admin_user.set_password('admin123')
+            admin_user.role = 'admin'
+            admin_user.is_staff = True
+            admin_user.is_superuser = True
+            admin_user.save()
 
         # Manager Account (chisty)
-        manager_user, _ = User.objects.get_or_create(
+        manager_user, created = User.objects.get_or_create(
             username='chisty',
             defaults={'email': 'chisty@workshop.com', 'first_name': 'Chisty', 'last_name': 'Rahman', 'role': 'manager', 'is_staff': True}
         )
-        manager_user.set_password('amd5566amd.')
-        manager_user.role = 'manager'
-        manager_user.is_staff = True
-        manager_user.save()
+        if created:
+            manager_user.set_password('amd5566amd.')
+            manager_user.role = 'manager'
+            manager_user.is_staff = True
+            manager_user.save()
 
         # Receptionist Account
-        rec_user, _ = User.objects.get_or_create(
+        rec_user, created = User.objects.get_or_create(
             username='receptionist',
             defaults={'email': 'reception@workshop.com', 'first_name': 'Sarah', 'last_name': 'Reception', 'role': 'receptionist', 'is_staff': True}
         )
-        rec_user.set_password('reception123')
-        rec_user.role = 'receptionist'
-        rec_user.is_staff = True
-        rec_user.save()
+        if created:
+            rec_user.set_password('reception123')
+            rec_user.role = 'receptionist'
+            rec_user.is_staff = True
+            rec_user.save()
 
         # Mechanic Account (sushanta)
-        mech_user, _ = User.objects.get_or_create(
+        mech_user, created = User.objects.get_or_create(
             username='sushanta',
             defaults={'email': 'sushanta@workshop.com', 'first_name': 'Sushanta', 'last_name': 'Paul', 'role': 'mechanic', 'is_staff': True}
         )
-        mech_user.set_password('mechanic123')
-        mech_user.role = 'mechanic'
-        mech_user.is_staff = True
-        mech_user.save()
+        if created:
+            mech_user.set_password('mechanic123')
+            mech_user.role = 'mechanic'
+            mech_user.is_staff = True
+            mech_user.save()
 
         # Customer Portal Account
-        cust_user, _ = User.objects.get_or_create(
+        cust_user, created = User.objects.get_or_create(
             username='customer',
             defaults={'email': 'customer@workshop.com', 'first_name': 'John', 'last_name': 'Doe', 'role': 'customer', 'is_staff': False}
         )
-        cust_user.set_password('customer123')
-        cust_user.role = 'customer'
-        cust_user.save()
+        if created:
+            cust_user.set_password('customer123')
+            cust_user.role = 'customer'
+            cust_user.save()
 
         self.stdout.write(self.style.SUCCESS("  [+] All 5 stakeholder accounts configured & ready."))
 
