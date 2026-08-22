@@ -1,5 +1,6 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from unittest.mock import patch, MagicMock
+
 
 from customers.models import Customer
 from vehicles.models import Vehicle
@@ -50,8 +51,10 @@ class FirebaseSyncTestCase(TestCase):
         self.assertEqual(jc_data['complaint'], "Brake check")
         self.assertEqual(jc_data['vehicle_reg'], "DHK-1234")
 
+    @override_settings(FIREBASE_AUTO_SYNC=True)
     @patch('car_workshop.firebase_sync.get_firestore_client')
     def test_sync_document_mocked(self, mock_get_client):
+
         mock_db = MagicMock()
         mock_get_client.return_value = mock_db
 

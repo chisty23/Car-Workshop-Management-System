@@ -16,28 +16,28 @@
 
     <!-- Manager Key Metrics -->
     <div class="row g-3 mb-4">
-        <div class="col-md-3">
+        <div class="col-6 col-md-3">
             <div class="card app-card p-3">
                 <div class="text-secondary small text-uppercase fw-bold">Active Jobs</div>
                 <div class="fs-3 fw-bold text-primary mt-1">{{ metrics.active_jobs }}</div>
                 <div class="text-xs text-muted mt-1">Currently in progress</div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-6 col-md-3">
             <div class="card app-card p-3">
                 <div class="text-secondary small text-uppercase fw-bold">Completed Jobs</div>
                 <div class="fs-3 fw-bold text-success mt-1">{{ metrics.completed_jobs }}</div>
                 <div class="text-xs text-muted mt-1">Ready for billing / pickup</div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-6 col-md-3">
             <div class="card app-card p-3">
                 <div class="text-secondary small text-uppercase fw-bold">Low Stock Parts</div>
                 <div class="fs-3 fw-bold text-danger mt-1">{{ low_stock_parts.count }}</div>
                 <div class="text-xs text-muted mt-1">At or below reorder level</div>
             </div>
         </div>
-        <div class="col-md-3">
+        <div class="col-6 col-md-3">
             <div class="card app-card p-3">
                 <div class="text-secondary small text-uppercase fw-bold">Pending Quotes</div>
                 <div class="fs-3 fw-bold text-warning mt-1">{{ pending_estimates.count }}</div>

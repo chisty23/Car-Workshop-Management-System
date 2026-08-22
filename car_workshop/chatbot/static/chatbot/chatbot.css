@@ -14,13 +14,27 @@
 }
 
 .chat-window {
-    min-height: 480px;
-    max-height: 65vh;
+    min-height: 380px;
+    height: calc(100vh - 280px);
+    max-height: 68vh;
     overflow-y: auto;
     background: var(--app-bg-soft, #0f172a);
     display: flex;
     flex-direction: column;
 }
+
+@media (max-width: 767.98px) {
+    .chat-window {
+        min-height: 320px;
+        height: calc(100vh - 340px);
+    }
+    .message-bubble {
+        max-width: 92% !important;
+        padding: 0.75rem 1rem !important;
+        font-size: 0.86rem !important;
+    }
+}
+
 
 [data-theme="light"] .chat-window {
     background: #f8fafc;
