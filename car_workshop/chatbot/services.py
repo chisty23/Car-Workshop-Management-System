@@ -74,15 +74,17 @@ def _call_openai(question: str, context_text: str) -> str:
 
 
 def _call_openrouter(question: str, context_text: str) -> str:
-    api_key = os.getenv('OPENROUTER_API_KEY')
+    api_key = os.getenv('OPENROUTER_API_KEY') or getattr(settings, 'OPENROUTER_API_KEY', '')
     if not api_key:
         raise RuntimeError('OPENROUTER_API_KEY is not configured.')
 
     payload = {
-        'model': os.getenv('OPENROUTER_MODEL', 'openai/gpt-4o-mini'),
+        'model': os.getenv('OPENROUTER_MODEL', getattr(settings, 'OPENROUTER_MODEL', 'openai/gpt-4o-mini')),
         'messages': _build_messages(question, context_text),
         'temperature': 0.2,
     }
+
+
     headers = {
         'Authorization': f'Bearer {api_key}',
         'Content-Type': 'application/json',
@@ -187,12 +189,14 @@ def answer_question(question: str, user) -> tuple[str, ChatHistory]:
     retrieval = build_retrieval_context(question, role)
 
     answer = None
-    # 1. Try Gemini API if key exists
-    if os.getenv('GEMINI_API_KEY'):
+    # 1. Try OpenRouter (if key configured)
+    openrouter_key = os.getenv('OPENROUTER_API_KEY') or getattr(settings, 'OPENROUTER_API_KEY', '')
+    if openrouter_key:
         try:
-            answer = _call_gemini(question, retrieval.context_text)
+            answer = _call_openrouter(question, retrieval.context_text)
         except Exception:
             answer = None
+
 
     # 2. Try OpenAI if key exists
     if not answer and os.getenv('OPENAI_API_KEY'):
@@ -201,12 +205,13 @@ def answer_question(question: str, user) -> tuple[str, ChatHistory]:
         except Exception:
             answer = None
 
-    # 3. Try OpenRouter if key exists
-    if not answer and os.getenv('OPENROUTER_API_KEY'):
+    # 3. Try Gemini API if key exists
+    if not answer and os.getenv('GEMINI_API_KEY'):
         try:
-            answer = _call_openrouter(question, retrieval.context_text)
+            answer = _call_gemini(question, retrieval.context_text)
         except Exception:
             answer = None
+
 
     # 4. Fallback to smart natural language assistant
     if not answer:

@@ -55,6 +55,14 @@ SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
 
+# AI & OpenRouter Integration
+OPENROUTER_API_KEY = os.getenv('OPENROUTER_API_KEY', '')
+OPENROUTER_MODEL = os.getenv('OPENROUTER_MODEL', 'openai/gpt-4o-mini')
+OPENROUTER_APP_NAME = os.getenv('OPENROUTER_APP_NAME', 'Car Workshop Management System')
+OPENROUTER_APP_URL = os.getenv('OPENROUTER_APP_URL', 'https://car-workshop-system.onrender.com')
+
+
+
 
 
 # Application definition
