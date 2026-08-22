@@ -16,5 +16,8 @@ python manage.py migrate --no-input
 echo "Seeding default accounts and catalog items..."
 python manage.py seed_default_data || true
 
+echo "Synchronizing data to Firebase (if configured)..."
+python manage.py sync_to_firebase || true
+
 echo "Build finished successfully!"
 

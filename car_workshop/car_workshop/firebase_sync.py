@@ -23,7 +23,25 @@ def get_firestore_client():
         logger.warning("firebase_admin package not installed. Run: pip install firebase-admin")
         return None
 
-    # Check credentials path
+    import json
+
+    # 1. Try initializing via direct JSON string in environment variable (Ideal for Render / cloud)
+    cred_json_str = getattr(settings, 'FIREBASE_CREDENTIALS_JSON', None) or os.getenv('FIREBASE_CREDENTIALS_JSON', '')
+    if cred_json_str and cred_json_str.strip():
+        try:
+            if not firebase_admin._apps:
+                cred_dict = json.loads(cred_json_str.strip())
+                cred = credentials.Certificate(cred_dict)
+                firebase_admin.initialize_app(cred)
+                _firebase_initialized = True
+                logger.info("Firebase Admin SDK initialized successfully from environment JSON credentials.")
+            _firestore_client = firestore.client()
+            return _firestore_client
+        except Exception as e:
+            logger.error(f"Failed to initialize Firebase Admin SDK from FIREBASE_CREDENTIALS_JSON: {e}")
+            return None
+
+    # 2. Try initializing via file path
     cred_path = getattr(settings, 'FIREBASE_CREDENTIALS_PATH', None)
     if cred_path:
         cred_path = Path(cred_path)
@@ -31,7 +49,7 @@ def get_firestore_client():
     if not cred_path or not cred_path.exists():
         # Auto-discover any firebase key file in BASE_DIR
         base_dir = Path(settings.BASE_DIR)
-        candidates = list(base_dir.glob("*firebase-adminsdk*.json")) + [base_dir / "firebase_key.json"]
+        candidates = list(base_dir.glob("*firebase*.json")) + [base_dir / "firebase_key.json"]
         found = next((p for p in candidates if p.exists()), None)
         if found:
             cred_path = found

@@ -246,7 +246,12 @@ FIREBASE_CREDENTIALS_PATH = os.getenv(
     'FIREBASE_CREDENTIALS_PATH',
     str(BASE_DIR / 'cse309309-firebase-adminsdk-fbsvc-8a1bc37f03.json')
 )
-_firebase_key_exists = Path(FIREBASE_CREDENTIALS_PATH).exists()
+FIREBASE_CREDENTIALS_JSON = os.getenv('FIREBASE_CREDENTIALS_JSON', '')
+_firebase_key_exists = (
+    bool(FIREBASE_CREDENTIALS_JSON.strip())
+    or Path(FIREBASE_CREDENTIALS_PATH).exists()
+    or bool(list(BASE_DIR.glob('*firebase*.json')))
+)
 FIREBASE_AUTO_SYNC = (
     os.getenv('FIREBASE_AUTO_SYNC', 'False').lower() in ('true', '1', 't')
     and _firebase_key_exists

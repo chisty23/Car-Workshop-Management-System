@@ -48,12 +48,10 @@ class Command(BaseCommand):
         if not dry_run:
             db = get_firestore_client()
             if db is None:
-                self.stderr.write(self.style.ERROR(
-                    "Error: Could not connect to Firebase. Ensure firebase_admin is installed and your "
-                    "service account JSON key is placed at 'firebase_key.json' (or configured in settings.py)."
+                self.stdout.write(self.style.WARNING(
+                    "[Firebase Sync] Firebase credentials not configured or disabled. Skipping synchronization."
                 ))
-                self.stderr.write(self.style.WARNING("Tip: Use '--dry-run' to inspect and validate the serialized data without live Firebase credentials."))
-                sys.exit(1)
+                return
 
         tasks = [
             ('customers', Customer.objects.all(), serialize_customer),
