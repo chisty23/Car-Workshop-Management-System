@@ -50,9 +50,11 @@ _allowed = os.getenv('ALLOWED_HOSTS', '')
 ALLOWED_HOSTS = [h.strip() for h in _allowed.split(',') if h.strip()] if _allowed else ['*']
 
 # Security settings
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
+
 
 
 # Application definition
@@ -231,9 +233,41 @@ LOGIN_REDIRECT_URL = 'accounts:dashboard_redirect'  # we'll handle redirection p
 LOGOUT_REDIRECT_URL = 'accounts:login'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Firebase Sync Settings
+# Firebase Sync Settings (Safely disabled in production if key is missing)
 FIREBASE_CREDENTIALS_PATH = os.getenv(
     'FIREBASE_CREDENTIALS_PATH',
     str(BASE_DIR / 'cse309309-firebase-adminsdk-fbsvc-8a1bc37f03.json')
 )
-FIREBASE_AUTO_SYNC = os.getenv('FIREBASE_AUTO_SYNC', 'True').lower() in ('true', '1', 't')
+_firebase_key_exists = Path(FIREBASE_CREDENTIALS_PATH).exists()
+FIREBASE_AUTO_SYNC = (
+    os.getenv('FIREBASE_AUTO_SYNC', 'False').lower() in ('true', '1', 't')
+    and _firebase_key_exists
+)
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '[{asctime}] {levelname} {name}: {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'INFO',
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
+        },
+    },
+}

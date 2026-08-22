@@ -10,6 +10,7 @@ from appointments.models import Appointment
 from inventory.models import Part
 from services.models import Service
 
+from django.conf import settings
 from .firebase_sync import sync_document
 
 logger = logging.getLogger(__name__)
@@ -28,6 +29,10 @@ SYNCED_MODELS = [
 
 def register_firebase_signals():
     """Connects post_save and post_delete signals for all workshop models to Firebase sync."""
+    if not getattr(settings, 'FIREBASE_AUTO_SYNC', False):
+        logger.info("Firebase sync is disabled (FIREBASE_AUTO_SYNC=False). Skipping signal registration.")
+        return
+
     for model in SYNCED_MODELS:
         post_save.connect(handle_post_save, sender=model, dispatch_uid=f"firebase_save_{model.__name__}")
         post_delete.connect(handle_post_delete, sender=model, dispatch_uid=f"firebase_delete_{model.__name__}")
@@ -35,6 +40,8 @@ def register_firebase_signals():
 
 
 def handle_post_save(sender, instance, created, **kwargs):
+    if not getattr(settings, 'FIREBASE_AUTO_SYNC', False):
+        return
     try:
         sync_document(instance, delete=False)
     except Exception as e:
@@ -42,7 +49,10 @@ def handle_post_save(sender, instance, created, **kwargs):
 
 
 def handle_post_delete(sender, instance, **kwargs):
+    if not getattr(settings, 'FIREBASE_AUTO_SYNC', False):
+        return
     try:
         sync_document(instance, delete=True)
     except Exception as e:
         logger.warning(f"Failed to delete {sender.__name__} (ID: {instance.pk}) from Firebase: {e}")
+

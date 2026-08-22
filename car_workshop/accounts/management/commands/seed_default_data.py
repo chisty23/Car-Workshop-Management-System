@@ -27,12 +27,12 @@ class Command(BaseCommand):
                 'is_superuser': True,
             }
         )
-        if created:
-            admin_user.set_password('admin123')
-            admin_user.save()
-            self.stdout.write(self.style.SUCCESS("  [+] Created default superuser: admin / admin123"))
-        else:
-            self.stdout.write("  [*] Admin user already exists.")
+        admin_user.set_password('admin123')
+        admin_user.role = 'admin'
+        admin_user.is_staff = True
+        admin_user.is_superuser = True
+        admin_user.save()
+        self.stdout.write(self.style.SUCCESS("  [+] Admin user ready (admin / admin123)"))
 
         # 2. Manager Account (chisty)
         manager_user, created = User.objects.get_or_create(
@@ -45,10 +45,11 @@ class Command(BaseCommand):
                 'is_staff': True,
             }
         )
-        if created:
-            manager_user.set_password('admin123')
-            manager_user.save()
-            self.stdout.write(self.style.SUCCESS("  [+] Created default manager: chisty / admin123"))
+        manager_user.set_password('admin123')
+        manager_user.role = 'manager'
+        manager_user.is_staff = True
+        manager_user.save()
+        self.stdout.write(self.style.SUCCESS("  [+] Manager user ready (chisty / admin123)"))
 
         # 3. Receptionist Account
         rec_user, created = User.objects.get_or_create(
@@ -61,10 +62,11 @@ class Command(BaseCommand):
                 'is_staff': True,
             }
         )
-        if created:
-            rec_user.set_password('reception123')
-            rec_user.save()
-            self.stdout.write(self.style.SUCCESS("  [+] Created default receptionist: receptionist / reception123"))
+        rec_user.set_password('reception123')
+        rec_user.role = 'receptionist'
+        rec_user.is_staff = True
+        rec_user.save()
+        self.stdout.write(self.style.SUCCESS("  [+] Receptionist user ready (receptionist / reception123)"))
 
         # 4. Mechanic Account (sushanta)
         mech_user, created = User.objects.get_or_create(
@@ -77,10 +79,11 @@ class Command(BaseCommand):
                 'is_staff': True,
             }
         )
-        if created:
-            mech_user.set_password('mechanic123')
-            mech_user.save()
-            self.stdout.write(self.style.SUCCESS("  [+] Created default mechanic: sushanta / mechanic123"))
+        mech_user.set_password('mechanic123')
+        mech_user.role = 'mechanic'
+        mech_user.is_staff = True
+        mech_user.save()
+        self.stdout.write(self.style.SUCCESS("  [+] Mechanic user ready (sushanta / mechanic123)"))
 
         # 5. Customer Account
         cust_user, created = User.objects.get_or_create(
@@ -93,10 +96,11 @@ class Command(BaseCommand):
                 'is_staff': False,
             }
         )
-        if created:
-            cust_user.set_password('customer123')
-            cust_user.save()
-            self.stdout.write(self.style.SUCCESS("  [+] Created default customer: customer / customer123"))
+        cust_user.set_password('customer123')
+        cust_user.role = 'customer'
+        cust_user.save()
+        self.stdout.write(self.style.SUCCESS("  [+] Customer user ready (customer / customer123)"))
+
 
         # 6. Default Customer Profile
         customer_profile, created = Customer.objects.get_or_create(
