@@ -27,7 +27,7 @@ A comprehensive, full-featured Car Workshop Management System built with Django,
 ### 2. Installation
 ```bash
 # Clone the repository
-git clone https://github.com/SushantaPaul245/Car-workshop-management-system.git
+git clone https://github.com/chisty23/Car-workshop-management-system.git
 cd Car-workshop-management-system
 
 # Create and activate virtual environment
