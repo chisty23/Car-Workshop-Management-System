@@ -50,10 +50,10 @@ python manage.py runserver
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
 
-## Recruiter Demo Mode (sandbox)
+## Demo Mode (sandbox)
 
-The login and home pages include one-click **Demo** buttons (Manager, Admin,
-Receptionist, Mechanic, Customer). Recruiters can sign in instantly and explore
+The home page includes one-click **Demo** buttons (Manager, Admin,
+Receptionist, Mechanic, Customer). Anyone can sign in instantly and explore
 the whole app with real data.
 
 - Every feature works normally.

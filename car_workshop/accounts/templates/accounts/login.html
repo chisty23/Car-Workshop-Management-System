@@ -51,32 +51,6 @@
                     <span class="text-secondary">New here?</span>
                     <a href="{% url 'accounts:signup' %}">Create account</a>
                 </div>
-
-                <hr class="my-4">
-                <div class="small text-uppercase text-secondary mb-2"><i class="bi bi-magic me-1"></i>Recruiter demo — no signup</div>
-                <p class="text-secondary small mb-3">One-click sandbox login. See real data and use every feature; nothing you change is saved.</p>
-                <div class="d-flex flex-wrap gap-2">
-                    <form method="post" action="{% url 'accounts:demo_login_role' 'manager' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-primary"><i class="bi bi-play-fill me-1"></i>Demo as Manager</button>
-                    </form>
-                    <form method="post" action="{% url 'accounts:demo_login_role' 'admin' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-light">Admin</button>
-                    </form>
-                    <form method="post" action="{% url 'accounts:demo_login_role' 'receptionist' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-light">Receptionist</button>
-                    </form>
-                    <form method="post" action="{% url 'accounts:demo_login_role' 'mechanic' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-light">Mechanic</button>
-                    </form>
-                    <form method="post" action="{% url 'accounts:demo_login_role' 'customer' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-outline-light">Customer</button>
-                    </form>
-                </div>
             </div>
         </div>
     </div>

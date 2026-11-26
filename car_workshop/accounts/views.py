@@ -72,7 +72,7 @@ def demo_login(request, role='manager'):
         defaults={
             'email': DEMO_EMAIL,
             'first_name': 'Demo',
-            'last_name': 'Recruiter',
+            'last_name': 'User',
             'role': 'manager',
             'is_active': True,
             'is_staff': False,

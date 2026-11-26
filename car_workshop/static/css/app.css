@@ -80,6 +80,11 @@ body.app-body {
     background-attachment: fixed;
     background-repeat: no-repeat;
     background-size: cover;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
 }
 
 /* Custom Scrollbars */
@@ -132,10 +137,11 @@ h1, h2, h3, h4, h5, h6, .hero-title, .brand-name {
 .app-shell {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    flex: 1 1 auto;
+    min-height: 0;
     width: 100%;
     max-width: 100vw;
-    overflow-x: hidden;
+    overflow: hidden;
     position: relative;
 }
 
@@ -180,7 +186,7 @@ h1, h2, h3, h4, h5, h6, .hero-title, .brand-name {
 .app-body-area {
     display: flex;
     flex: 1;
-    min-height: calc(100vh - var(--app-topbar-height));
+    min-height: 0;
     width: 100%;
     max-width: 100%;
     position: relative;
@@ -198,7 +204,7 @@ h1, h2, h3, h4, h5, h6, .hero-title, .brand-name {
     border-right: 1px solid var(--app-border);
     position: sticky;
     top: var(--app-topbar-height);
-    height: calc(100vh - var(--app-topbar-height));
+    height: 100%;
     overflow-y: auto;
     z-index: 1020;
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -276,6 +282,7 @@ h1, h2, h3, h4, h5, h6, .hero-title, .brand-name {
     flex: 1;
     min-width: 0; /* Prevents flexbox overflow */
     max-width: 100%;
+    height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
     padding-bottom: 2.5rem;
@@ -419,6 +426,40 @@ h1, h2, h3, h4, h5, h6, .hero-title, .brand-name {
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── LANDING FIT (single-screen, centered, no page scroll) ─── */
+.landing-wrap {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important;
+}
+
+/* Compact the landing pages on shorter viewports so everything fits on screen */
+@media (max-height: 860px) {
+    .landing-wrap {
+        justify-content: flex-start;
+        padding-top: 0.5rem !important;
+        padding-bottom: 0.5rem !important;
+    }
+    .landing-wrap .card-body {
+        padding: 1.1rem !important;
+    }
+    .landing-wrap .display-5,
+    .landing-wrap .display-6 {
+        font-size: 1.75rem !important;
+    }
+    .landing-wrap .lead {
+        font-size: 0.95rem !important;
+        margin-bottom: 0.75rem !important;
+    }
+    .landing-wrap .btn-lg {
+        padding: 0.5rem 1.1rem !important;
+        font-size: 0.9rem !important;
+    }
 }
 
 /* ═══ BADGES & STATUS INDICATORS ═══ */
