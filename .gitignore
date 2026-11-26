@@ -24,6 +24,9 @@ car_workshop/staticfiles/
 *.json
 !package.json
 !tsconfig*.json
+!firebase.json
+!firestore.indexes.json
+!.firebaserc
 *.pem
 *.key
 .env

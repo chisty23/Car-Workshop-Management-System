@@ -3,6 +3,8 @@ import os
 from pathlib import Path
 from django.conf import settings
 
+from .demo import is_demo_mode
+
 logger = logging.getLogger(__name__)
 
 _firestore_client = None
@@ -277,6 +279,10 @@ COLLECTION_MAP = {
 def sync_document(instance, delete=False):
     """Syncs a single Django model instance to its corresponding Firestore collection."""
     if not getattr(settings, 'FIREBASE_AUTO_SYNC', True):
+        return
+
+    # Never write to Firestore from a sandboxed demo session.
+    if is_demo_mode():
         return
 
     model_name = instance.__class__.__name__

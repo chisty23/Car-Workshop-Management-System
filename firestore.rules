@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // All read/write access to Firestore is performed server-side via the
+    // Firebase Admin SDK (firebase_admin), which bypasses these rules.
+    // Direct client-side access is intentionally locked down.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

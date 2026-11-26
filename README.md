@@ -49,3 +49,34 @@ python manage.py runserver
 ```
 
 Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
+
+## Recruiter Demo Mode (sandbox)
+
+The login and home pages include one-click **Demo** buttons (Manager, Admin,
+Receptionist, Mechanic, Customer). Recruiters can sign in instantly and explore
+the whole app with real data.
+
+- Every feature works normally.
+- All existing records are visible.
+- Nothing is saved: each demo request runs inside a database transaction that is
+  always rolled back, and Firestore/chatbot sync is disabled during the demo.
+- A yellow **Demo mode** banner shows the active role and an **Exit demo** button.
+
+Implementation: `car_workshop/demo.py`, `car_workshop/demo_middleware.py`, and
+the `demo_login` view in `accounts/views.py`.
+
+## Database & Deployment
+
+The Django app needs a relational database (PostgreSQL/SQLite); it cannot run on
+Firebase Hosting or use Firestore as its ORM backend. The recommended free setup
+is a free managed PostgreSQL (Neon or Supabase) for the primary database, with
+Firestore kept as a read mirror for the AI assistant.
+
+- **Firestore mirror:** `python manage.py sync_to_firebase` pushes all records to
+  the Firestore collections (`customers`, `vehicles`, `jobcards`, `invoices`,
+  `estimates`, `appointments`, `inventory`, `services`). Auto-sync is enabled
+  automatically when `FIREBASE_CREDENTIALS_JSON` (or a `firebase_key.json`) is
+  present and `FIREBASE_AUTO_SYNC=True`.
+- **Firebase project config:** `firebase.json`, `.firebaserc`, `firestore.rules`,
+  and `firestore.indexes.json` are committed; deploy rules/indexes with
+  `firebase deploy --only firestore`.

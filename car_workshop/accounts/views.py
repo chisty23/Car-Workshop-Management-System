@@ -18,6 +18,7 @@ from vehicles.models import Vehicle
 from .models import User
 from .forms import ExpressIntakeForm, LoginForm, SignupForm, StaffUserCreationForm
 from .decorators import role_required
+from car_workshop.demo import DEMO_EMAIL, DEMO_ROLES, DEMO_USERNAME
 from inventory.forecasting import get_inventory_forecast
 from reports.insights import build_dashboard_context, get_upcoming_service_reminders
 
@@ -53,6 +54,44 @@ def home(request):
             'page_summary': 'A modern workshop operations platform for owners, managers, reception teams, and mechanics.',
         },
     )
+
+
+def demo_login(request, role='manager'):
+    """One-click sandbox login for recruiters.
+
+    Signs the visitor in as a dedicated demo account and marks the session as a
+    demo session.  ``DemoModeMiddleware`` then rolls back every database write
+    and disables Firestore/chatbot sync, so the recruiter can use every feature
+    and read real data without ever changing anything.
+    """
+    if role not in DEMO_ROLES:
+        role = 'manager'
+
+    user, created = User.objects.get_or_create(
+        username=DEMO_USERNAME,
+        defaults={
+            'email': DEMO_EMAIL,
+            'first_name': 'Demo',
+            'last_name': 'Recruiter',
+            'role': 'manager',
+            'is_active': True,
+            'is_staff': False,
+            'is_superuser': False,
+        },
+    )
+    if created:
+        user.set_unusable_password()
+        user.save(update_fields=['password'])
+
+    login(request, user)
+    request.session['demo_mode'] = True
+    request.session['demo_role'] = role
+    messages.info(
+        request,
+        f"Demo mode: exploring as {DEMO_ROLES[role]}. "
+        "Everything works, but no changes will be saved.",
+    )
+    return redirect('accounts:dashboard_redirect')
 
 
 def signup(request):

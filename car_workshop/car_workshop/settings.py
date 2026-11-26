@@ -97,6 +97,9 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Demo sandbox middleware must stay LAST so its rollback transaction wraps
+    # only the view, leaving session/messages saves outside it.
+    'car_workshop.demo_middleware.DemoModeMiddleware',
 ]
 
 # CSRF Trusted Origins for Cloud Deployments

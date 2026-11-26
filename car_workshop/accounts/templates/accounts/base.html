@@ -17,6 +17,15 @@
 </head>
 <body class="app-body">
 
+{% if request.session.demo_mode %}
+<div class="demo-banner d-flex align-items-center gap-2 px-3 py-2 flex-wrap" style="background: linear-gradient(90deg, #f6c344, #f59e0b); color: #1a1a1a;">
+    <i class="bi bi-shield-lock-fill"></i>
+    <span class="fw-bold text-uppercase">Demo mode</span>
+    <span class="small d-none d-sm-inline">Exploring as {{ user.get_role_display }} — everything works, but changes are rolled back and never saved.</span>
+    <a class="btn btn-sm btn-dark ms-auto" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right me-1"></i>Exit demo</a>
+</div>
+{% endif %}
+
 <div class="app-shell">
     {# ═══ FIXED TOPBAR ═══ #}
     <nav class="app-topbar d-flex align-items-center px-3">
