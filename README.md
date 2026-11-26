@@ -72,6 +72,18 @@ Firebase Hosting or use Firestore as its ORM backend. The recommended free setup
 is a free managed PostgreSQL (Neon or Supabase) for the primary database, with
 Firestore kept as a read mirror for the AI assistant.
 
+**Important (Supabase on Render):** Supabase's *direct* connection string
+(`db.<ref>.supabase.co`) resolves to IPv6 only, and Render has no outbound IPv6.
+Use Supabase's **Session pooler** (IPv4) instead:
+
+```
+postgresql://postgres.<PROJECT_REF>:<PASSWORD>@aws-0-<REGION>.pooler.supabase.com:5432/postgres
+```
+
+Set this as the `DATABASE_URL` env var (in Render's dashboard as a secret, or in
+your local `.env`). The `render.yaml` blueprint references `DATABASE_URL` with
+`sync: false`, so its value stays out of git.
+
 - **Firestore mirror:** `python manage.py sync_to_firebase` pushes all records to
   the Firestore collections (`customers`, `vehicles`, `jobcards`, `invoices`,
   `estimates`, `appointments`, `inventory`, `services`). Auto-sync is enabled
