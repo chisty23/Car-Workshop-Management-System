@@ -10,6 +10,7 @@ django-extensions>=3.2.0
 psycopg>=3.1.0; sys_platform == 'linux' or sys_platform == 'darwin'
 psycopg-binary>=3.1.0; sys_platform == 'win32'
 psycopg2-binary>=2.9.9; sys_platform == 'win32'
+dj-database-url>=2.0.0
 
 # Environment & Utilities
 python-dotenv>=1.0.0
