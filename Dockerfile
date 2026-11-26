@@ -30,5 +30,5 @@ RUN python manage.py collectstatic --no-input
 EXPOSE 8000
 
 # Run migrations, seed default data, and launch Gunicorn
-CMD sh -c "python manage.py migrate --no-input && python manage.py seed_default_data && gunicorn car_workshop.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 3"
+CMD sh -c "python manage.py migrate --no-input && DISABLE_KNOWLEDGE_SYNC=1 python manage.py seed_default_data && python manage.py reindex_chatbot_knowledge && gunicorn car_workshop.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 3"
 

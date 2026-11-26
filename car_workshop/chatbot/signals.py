@@ -1,3 +1,5 @@
+import os
+
 from django.apps import apps
 from django.db.models.signals import m2m_changed, post_delete, post_migrate, post_save
 from django.dispatch import receiver
@@ -14,6 +16,16 @@ from car_workshop.demo import is_demo_mode
 from .knowledge import rebuild_knowledge_base, delete_instance, sync_instance
 
 
+def _knowledge_sync_enabled():
+    """Skip per-save knowledge indexing when DISABLE_KNOWLEDGE_SYNC is set.
+
+    Bulk imports (e.g. ``seed_default_data`` during deployment) are far faster
+    when this expensive per-save signal is off; the knowledge base is rebuilt
+    separately by the ``post_migrate`` hook / ``reindex_chatbot_knowledge``.
+    """
+    return os.getenv('DISABLE_KNOWLEDGE_SYNC', '').lower() not in ('true', '1', 't')
+
+
 @receiver(post_save, sender=Customer)
 @receiver(post_save, sender=Vehicle)
 @receiver(post_save, sender=JobCard)
@@ -25,7 +37,7 @@ from .knowledge import rebuild_knowledge_base, delete_instance, sync_instance
 @receiver(post_save, sender=StockMovement)
 @receiver(post_save, sender=JobCardStatusLog)
 def sync_knowledge_on_save(sender, instance, **kwargs):
-    if is_demo_mode():
+    if is_demo_mode() or not _knowledge_sync_enabled():
         return
     sync_instance(instance)
 
@@ -81,7 +93,7 @@ def sync_knowledge_on_save(sender, instance, **kwargs):
 @receiver(post_delete, sender=StockMovement)
 @receiver(post_delete, sender=JobCardStatusLog)
 def sync_knowledge_on_delete(sender, instance, **kwargs):
-    if is_demo_mode():
+    if is_demo_mode() or not _knowledge_sync_enabled():
         return
     delete_instance(instance)
 
@@ -91,7 +103,7 @@ def sync_knowledge_on_delete(sender, instance, **kwargs):
 
 @receiver(m2m_changed, sender=JobCard.services.through)
 def sync_jobcard_service_change(sender, instance, action, **kwargs):
-    if is_demo_mode():
+    if is_demo_mode() or not _knowledge_sync_enabled():
         return
     if action in {'post_add', 'post_remove', 'post_clear'}:
         sync_instance(instance)
@@ -102,7 +114,7 @@ User = apps.get_model('accounts', 'User')
 
 @receiver(post_save, sender=User)
 def sync_mechanic_user(sender, instance, **kwargs):
-    if is_demo_mode():
+    if is_demo_mode() or not _knowledge_sync_enabled():
         return
     if getattr(instance, 'role', None) == 'mechanic':
         assigned_jobcards = instance.assigned_jobcards.all()
@@ -113,7 +125,7 @@ def sync_mechanic_user(sender, instance, **kwargs):
 
 @receiver(post_delete, sender=User)
 def delete_mechanic_user(sender, instance, **kwargs):
-    if is_demo_mode():
+    if is_demo_mode() or not _knowledge_sync_enabled():
         return
     delete_instance(instance)
 
