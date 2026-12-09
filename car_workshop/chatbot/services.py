@@ -51,7 +51,7 @@ def _conversation_aware_retrieval_query(
 ) -> str:
     """Restore the last clear topic when the user sends an elliptical follow-up."""
     current_intents = detect_intents(question)
-    words = re.findall(r"[\\w'-]+", question.lower())
+    words = question.lower().split()
     follow_up_markers = (
         'it', 'that', 'this', 'they', 'them', 'those', 'these',
         'which one', 'what about', 'and the', 'why', 'how about',
