@@ -397,18 +397,27 @@ def _build_estimate_context(question: str) -> tuple[str, int]:
 
 
 def _build_mechanic_context() -> tuple[str, int]:
+    mechanic_queryset = User.objects.filter(role='mechanic')
+    total_mechanics = mechanic_queryset.count()
+    active_mechanics = mechanic_queryset.filter(is_active=True).count()
+
+    if not total_mechanics:
+        return 'No mechanics were found in the staff records. Total mechanics: 0.', 0
+
     mechanics = list(
-        User.objects.filter(role='mechanic')
-        .annotate(assigned_jobs=Count('assigned_jobcards'))
+        mechanic_queryset.annotate(assigned_jobs=Count('assigned_jobcards'))
         .order_by('-assigned_jobs', 'username')[:15]
     )
-    if not mechanics:
-        return 'No mechanics were found.', 0
-
-    lines = ['Mechanics and assigned work:']
+    lines = [
+        'Mechanic workforce summary:',
+        f'- Total mechanics: {total_mechanics}',
+        f'- Active mechanics: {active_mechanics}',
+        f'- Inactive mechanic accounts: {total_mechanics - active_mechanics}',
+        'Mechanics and assigned work (up to 15 accounts):',
+    ]
     for mechanic in mechanics:
         lines.append(f'- {mechanic.get_full_name() or mechanic.username}: {mechanic.assigned_jobs} assigned job cards')
-    return '\n'.join(lines), len(mechanics)
+    return '\n'.join(lines), total_mechanics
 
 
 def _build_billing_context(question: str) -> tuple[str, int]:

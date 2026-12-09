@@ -68,6 +68,20 @@ class ChatbotRetrievalTests(TestCase):
         result = build_retrieval_context('What is the revenue this month?', role='manager')
         self.assertIn('Current calendar month', result.context_text)
         self.assertIn('Paid invoices this month: 0', result.context_text)
+ 
+    def test_manager_can_get_total_active_mechanic_count(self):
+        result = build_retrieval_context('How many mechanics are there?', role='manager')
+        self.assertIn('Total mechanics: 2', result.context_text)
+        self.assertIn('Active mechanics: 2', result.context_text)
+
+    def test_mechanic_count_includes_inactive_accounts_separately(self):
+        self.other_mechanic.is_active = False
+        self.other_mechanic.save(update_fields=['is_active'])
+        result = build_retrieval_context('How many technicians do we have?', role='manager')
+        self.assertIn('Total mechanics: 2', result.context_text)
+        self.assertIn('Active mechanics: 1', result.context_text)
+        self.assertIn('Inactive mechanic accounts: 1', result.context_text)
+
 
     def test_detect_intents_for_estimate_and_summary(self):
         intents = detect_intents('Summarize JC-20260101-ABC123 and explain this estimate')
