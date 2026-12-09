@@ -172,7 +172,7 @@ def _format_jobcard(jobcard: JobCard) -> str:
     )
 
 
-def _build_repair_context(question: str) -> tuple[str, int]:
+def _build_repair_context(question: str, role: str = 'admin', user=None) -> tuple[str, int]:
     text = question.lower()
     statuses = None
     for keyword, value in REPAIR_STATUS_MAP.items():
@@ -181,6 +181,9 @@ def _build_repair_context(question: str) -> tuple[str, int]:
             break
 
     query = JobCard.objects.select_related('customer', 'vehicle', 'assigned_mechanic').prefetch_related('services')
+
+    if role == 'mechanic':
+        query = query.filter(assigned_mechanic=user) if user is not None else query.none()
 
     customer_name = extract_customer_name(question)
     if customer_name:
@@ -213,7 +216,7 @@ def _build_repair_context(question: str) -> tuple[str, int]:
     return '\n'.join(lines), len(jobcards)
 
 
-def _build_inventory_context(question: str) -> tuple[str, int]:
+def _build_inventory_context(question: str, role: str = 'admin') -> tuple[str, int]:
     text = question.lower()
     term = extract_inventory_term(question)
     query = Part.objects.filter(is_active=True)
@@ -248,8 +251,9 @@ def _build_inventory_context(question: str) -> tuple[str, int]:
     for part in parts:
         gap = max(part.reorder_level - part.quantity_on_hand, 0)
         restock_note = f' | Restock gap: {gap}' if wants_restock else ''
+        cost_note = f', unit cost {part.unit_cost}' if role in {'admin', 'manager'} else ''
         lines.append(
-            f'- {part.part_number} - {part.name}: {part.quantity_on_hand} in stock, reorder level {part.reorder_level}, unit cost {part.unit_cost}{restock_note}'
+            f'- {part.part_number} - {part.name}: {part.quantity_on_hand} in stock, reorder level {part.reorder_level}{cost_note}{restock_note}'
         )
 
     if wants_restock:
@@ -277,10 +281,12 @@ def _build_customer_vehicle_context(question: str) -> tuple[str, int]:
     return '\n'.join(lines), len(vehicles)
 
 
-def _build_customer_history_context(question: str) -> tuple[str, int]:
+def _build_customer_history_context(question: str, role: str = 'admin', user=None) -> tuple[str, int]:
     customer_name = extract_customer_name(question)
     query = JobCard.objects.select_related('customer', 'vehicle', 'assigned_mechanic').prefetch_related('services', 'status_logs')
 
+    if role == 'mechanic':
+        query = query.filter(assigned_mechanic=user) if user is not None else query.none()
     if customer_name:
         query = query.filter(customer__full_name__icontains=customer_name)
 
@@ -302,9 +308,11 @@ def _build_customer_history_context(question: str) -> tuple[str, int]:
     return '\n'.join(lines), len(jobcards)
 
 
-def _build_jobcard_summary_context(question: str) -> tuple[str, int]:
+def _build_jobcard_summary_context(question: str, role: str = 'admin', user=None) -> tuple[str, int]:
     job_number = extract_job_number(question)
     query = JobCard.objects.select_related('customer', 'vehicle', 'assigned_mechanic').prefetch_related('services')
+    if role == 'mechanic':
+        query = query.filter(assigned_mechanic=user) if user is not None else query.none()
     if job_number:
         query = query.filter(job_number=job_number)
     else:
@@ -319,12 +327,15 @@ def _build_jobcard_summary_context(question: str) -> tuple[str, int]:
         lines.append(f'- Job Card: {jobcard.job_number}')
         lines.append(f'  Customer: {jobcard.customer.full_name}')
         lines.append(f'  Vehicle: {jobcard.vehicle.registration_number} ({jobcard.vehicle.brand} {jobcard.vehicle.model_name})')
-        lines.append(f'  Complaint: {jobcard.complaint}')
-        lines.append(f'  Diagnosis: {jobcard.diagnosis or "N/A"}')
+        if role != 'receptionist':
+            lines.append(f'  Complaint: {jobcard.complaint}')
+            lines.append(f'  Diagnosis: {jobcard.diagnosis or "N/A"}')
         lines.append(f'  Services: {", ".join(service.name for service in jobcard.services.all()) or "None"}')
-        lines.append(f'  Mechanic: {jobcard.assigned_mechanic.get_full_name() if jobcard.assigned_mechanic else "Unassigned"}')
+        if role != 'receptionist':
+            lines.append(f'  Mechanic: {jobcard.assigned_mechanic.get_full_name() if jobcard.assigned_mechanic else "Unassigned"}')
         lines.append(f'  Status: {jobcard.get_status_display()}')
-        lines.append(f'  Notes: {jobcard.work_notes or "N/A"}')
+        if role != 'receptionist':
+            lines.append(f'  Notes: {jobcard.work_notes or "N/A"}')
 
     return '\n'.join(lines), len(jobcards)
 
@@ -420,14 +431,15 @@ def _build_billing_context(question: str) -> tuple[str, int]:
     return '\n'.join(lines), len(invoices)
 
 
-def _build_service_context() -> tuple[str, int]:
+def _build_service_context(role: str = 'admin') -> tuple[str, int]:
     services = list(Service.objects.filter(is_active=True).order_by('name')[:20])
     if not services:
         return 'No active services were found.', 0
 
     lines = ['Active services:']
     for service in services:
-        lines.append(f'- {service.code} - {service.name}: standard price {service.standard_price}')
+        price_note = f': standard price {service.standard_price}' if role in {'admin', 'manager'} else ''
+        lines.append(f'- {service.code} - {service.name}{price_note}')
     return '\n'.join(lines), len(services)
 
 
@@ -442,7 +454,7 @@ def _build_news_context() -> tuple[str, int]:
     return brief, 1 if brief else 0
 
 
-def build_retrieval_context(question: str, role: str = 'admin') -> RetrievalResult:
+def build_retrieval_context(question: str, role: str = 'admin', user=None) -> RetrievalResult:
     intents = detect_intents(question)
     blocks: list[str] = []
     source_count = 0
@@ -451,8 +463,8 @@ def build_retrieval_context(question: str, role: str = 'admin') -> RetrievalResu
     role_document_scope = {
         'admin': {'customer', 'vehicle', 'jobcard', 'service', 'part', 'invoice', 'estimate', 'stock_movement', 'jobcard_status_log'},
         'manager': {'customer', 'vehicle', 'jobcard', 'service', 'part', 'invoice', 'estimate', 'stock_movement', 'jobcard_status_log'},
-        'receptionist': {'customer', 'vehicle', 'jobcard', 'service', 'part'},
-        'mechanic': {'vehicle', 'jobcard', 'service', 'part'},
+        'receptionist': {'customer', 'vehicle'},
+        'mechanic': set(),
     }
     allowed_kinds = role_document_scope.get(role, set())
     knowledge_context = build_knowledge_context(question, allowed_kinds=allowed_kinds) if intents != ['general'] else ''
@@ -460,29 +472,38 @@ def build_retrieval_context(question: str, role: str = 'admin') -> RetrievalResu
         blocks.append(knowledge_context)
 
     if 'repairs' in intents:
-        repair_context, count = _build_repair_context(question)
+        repair_context, count = _build_repair_context(question, role, user)
         blocks.append(repair_context)
         source_count += count
         if 'history' in question.lower() or extract_customer_name(question):
-            history_context, history_count = _build_customer_history_context(question)
+            history_context, history_count = _build_customer_history_context(question, role, user)
             if history_count:
                 blocks.append(history_context)
                 source_count += history_count
 
     if 'inventory' in intents:
-        inventory_context, count = _build_inventory_context(question)
-        blocks.append(inventory_context)
-        source_count += count
+        if role in {'admin', 'manager', 'mechanic'}:
+            inventory_context, count = _build_inventory_context(question, role)
+            blocks.append(inventory_context)
+            source_count += count
+        else:
+            blocks.append('Inventory records are restricted for this role.')
 
     if 'customers' in intents:
-        customer_context, count = _build_customer_vehicle_context(question)
-        blocks.append(customer_context)
-        source_count += count
+        if role == 'mechanic':
+            blocks.append('Customer directory access is restricted for this role.')
+        else:
+            customer_context, count = _build_customer_vehicle_context(question)
+            blocks.append(customer_context)
+            source_count += count
 
     if 'mechanics' in intents:
-        mechanic_context, count = _build_mechanic_context()
-        blocks.append(mechanic_context)
-        source_count += count
+        if role in {'admin', 'manager'}:
+            mechanic_context, count = _build_mechanic_context()
+            blocks.append(mechanic_context)
+            source_count += count
+        else:
+            blocks.append('Staff workload details are restricted for this role.')
 
     if 'billing' in intents:
         if role in {'admin', 'manager'}:
@@ -493,7 +514,7 @@ def build_retrieval_context(question: str, role: str = 'admin') -> RetrievalResu
             blocks.append('Billing data is restricted for this role.')
 
     if 'services' in intents:
-        service_context, count = _build_service_context()
+        service_context, count = _build_service_context(role)
         blocks.append(service_context)
         source_count += count
 
@@ -503,24 +524,33 @@ def build_retrieval_context(question: str, role: str = 'admin') -> RetrievalResu
         source_count += count
 
     if 'jobcard_summary' in intents:
-        summary_context, count = _build_jobcard_summary_context(question)
+        summary_context, count = _build_jobcard_summary_context(question, role, user)
         blocks.append(summary_context)
         source_count += count
 
     if 'maintenance' in intents:
-        maintenance_context, count = _build_maintenance_due_context()
-        blocks.append(maintenance_context)
-        source_count += count
+        if role in {'admin', 'manager', 'receptionist'}:
+            maintenance_context, count = _build_maintenance_due_context()
+            blocks.append(maintenance_context)
+            source_count += count
+        else:
+            blocks.append('Maintenance reminder directory access is restricted for this role.')
 
     if 'daily_summary' in intents:
-        daily_context, count = _build_daily_summary_context()
-        blocks.append(daily_context)
-        source_count += count
+        if role in {'admin', 'manager'}:
+            daily_context, count = _build_daily_summary_context()
+            blocks.append(daily_context)
+            source_count += count
+        else:
+            blocks.append('Workshop-wide operational summaries are restricted for this role.')
 
     if 'estimates' in intents:
-        estimate_context, count = _build_estimate_context(question)
-        blocks.append(estimate_context)
-        source_count += count
+        if role in {'admin', 'manager'}:
+            estimate_context, count = _build_estimate_context(question)
+            blocks.append(estimate_context)
+            source_count += count
+        else:
+            blocks.append('Estimate and pricing breakdowns are restricted for this role.')
 
     if 'news' in intents:
         news_context, count = _build_news_context()
