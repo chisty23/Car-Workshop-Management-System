@@ -1,132 +1,94 @@
 {% extends 'accounts/base.html' %}
-{% block title %}Car Workshop Management System | Live Django + AI Demo{% endblock %}
-{% block meta_description %}Explore a deployed Django car workshop platform with role-based dashboards, repair job cards, Kanban workflow, inventory, billing, customer portal, and an AI workshop assistant. Try the safe demo without creating an account.{% endblock %}
+{% block title %}Car Workshop Management System | Live Demo{% endblock %}
+{% block meta_description %}Explore a deployed Django workshop management platform with role-based dashboards, repair job cards, inventory, billing, a customer portal and an AI-assisted workshop query tool.{% endblock %}
 {% block content %}
-<div class="page-fade-in py-2 py-lg-3">
-    <section class="card app-card hero-panel mb-4">
-        <div class="card-body p-4 p-xl-5">
-            <div class="row g-4 align-items-center">
-                <div class="col-lg-7">
-                    <span class="stat-pill mb-3"><i class="bi bi-code-slash me-1"></i> Deployed full-stack project</span>
-                    <h1 class="display-5 hero-title fw-bold mb-3">Run a workshop from one system.</h1>
-                    <p class="lead text-secondary mb-4">A Django-based workshop platform that connects customer intake, vehicle records, repair jobs, mechanic assignments, parts inventory, estimates, invoices, and service follow-ups.</p>
-                    <div class="d-flex flex-wrap gap-2 mb-3">
-                        <form method="post" action="{% url 'accounts:demo_login_role' 'manager' %}">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-play-fill me-1"></i> Explore live demo</button>
-                        </form>
-                        <a class="btn btn-outline-light btn-lg" href="#workflow"><i class="bi bi-diagram-3 me-1"></i> See the workflow</a>
-                        <a class="btn btn-outline-light btn-lg" href="https://github.com/chisty23/Car-Workshop-Management-System" target="_blank" rel="noopener noreferrer"><i class="bi bi-github me-1"></i> Source code</a>
-                    </div>
-                    <p class="small text-secondary mb-0"><i class="bi bi-shield-check text-success me-1"></i> No signup required. Demo changes are rolled back and are not saved.</p>
+<div class="page-fade-in landing-page">
+    <section class="landing-intro py-4 py-lg-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="small text-uppercase fw-semibold mb-3" style="color:#b56832;letter-spacing:.12em;">Workshop operations platform</div>
+                <h1 class="display-4 hero-title mb-3">Run a workshop from one system.</h1>
+                <p class="lead mb-4">Manage the full repair process, from customer intake and vehicle inspection to technician work, parts, billing and service follow-ups.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <form method="post" action="{% url 'accounts:demo_login_role' 'manager' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-arrow-right-circle me-2"></i>Open live demo</button>
+                    </form>
+                    <a class="btn btn-outline-light btn-lg" href="https://github.com/chisty23/Car-Workshop-Management-System" target="_blank" rel="noopener noreferrer"><i class="bi bi-github me-2"></i>View source code</a>
                 </div>
-                <div class="col-lg-5">
-                    <div class="surface p-3 p-lg-4 h-100">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="small text-uppercase text-secondary fw-semibold">What you can inspect</span>
-                            <span class="badge text-bg-success">Live demo</span>
-                        </div>
-                        <div class="d-grid gap-3">
-                            <div class="d-flex gap-3 align-items-start">
-                                <i class="bi bi-kanban fs-4 text-info"></i>
-                                <div><div class="fw-semibold">Repair workflow</div><div class="small text-secondary">Job cards, technician assignment, and stage tracking.</div></div>
-                            </div>
-                            <div class="d-flex gap-3 align-items-start">
-                                <i class="bi bi-box-seam fs-4 text-info"></i>
-                                <div><div class="fw-semibold">Workshop operations</div><div class="small text-secondary">Parts inventory, low-stock alerts, estimates, and invoices.</div></div>
-                            </div>
-                            <div class="d-flex gap-3 align-items-start">
-                                <i class="bi bi-robot fs-4 text-info"></i>
-                                <div><div class="fw-semibold">AI assistant</div><div class="small text-secondary">Ask questions using workshop knowledge and records.</div></div>
-                            </div>
-                            <div class="d-flex gap-3 align-items-start">
-                                <i class="bi bi-people fs-4 text-info"></i>
-                                <div><div class="fw-semibold">Role-based access</div><div class="small text-secondary">Separate views for management, reception, mechanics, and customers.</div></div>
-                            </div>
-                        </div>
-                    </div>
+                <p class="small mt-3 mb-0 text-secondary"><i class="bi bi-shield-check me-1"></i>Demo access requires no account. Changes made in demo mode are rolled back.</p>
+            </div>
+            <div class="col-lg-4">
+                <div class="landing-facts p-4">
+                    <div class="small text-uppercase fw-semibold text-secondary mb-3">Project at a glance</div>
+                    <div class="d-flex justify-content-between py-2 border-bottom"><span>Backend</span><strong>Django + DRF</strong></div>
+                    <div class="d-flex justify-content-between py-2 border-bottom"><span>Database</span><strong>PostgreSQL</strong></div>
+                    <div class="d-flex justify-content-between py-2 border-bottom"><span>Interface</span><strong>Bootstrap 5</strong></div>
+                    <div class="d-flex justify-content-between py-2"><span>AI feature</span><strong>RAG assistant</strong></div>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="card app-card mb-4" aria-labelledby="demo-roles-title">
-        <div class="card-body p-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
-                <div>
-                    <span class="stat-pill mb-2"><i class="bi bi-person-workspace me-1"></i> Guided access</span>
-                    <h2 id="demo-roles-title" class="h4 mb-1">Choose a role to explore</h2>
-                    <p class="text-secondary small mb-0">Each button opens the app with a role-specific dashboard. No credentials needed.</p>
-                </div>
-                <a class="btn btn-sm btn-outline-light" href="{% url 'accounts:login' %}">Standard sign in</a>
+    <section class="mb-5">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-2 mb-3">
+            <div>
+                <h2 class="h4 mb-1">Explore the application</h2>
+                <p class="small text-secondary mb-0">Choose a role to open its own dashboard and navigation.</p>
             </div>
-            <div class="row g-2">
-                <div class="col-6 col-md">
-                    <form method="post" action="{% url 'accounts:demo_login_role' 'manager' %}">{% csrf_token %}<button type="submit" class="btn btn-primary w-100 py-2"><i class="bi bi-briefcase me-1"></i> Manager</button></form>
-                </div>
-                <div class="col-6 col-md">
-                    <form method="post" action="{% url 'accounts:demo_login_role' 'admin' %}">{% csrf_token %}<button type="submit" class="btn btn-outline-light w-100 py-2"><i class="bi bi-shield-check me-1"></i> Admin</button></form>
-                </div>
-                <div class="col-6 col-md">
-                    <form method="post" action="{% url 'accounts:demo_login_role' 'receptionist' %}">{% csrf_token %}<button type="submit" class="btn btn-outline-light w-100 py-2"><i class="bi bi-headset me-1"></i> Reception</button></form>
-                </div>
-                <div class="col-6 col-md">
-                    <form method="post" action="{% url 'accounts:demo_login_role' 'mechanic' %}">{% csrf_token %}<button type="submit" class="btn btn-outline-light w-100 py-2"><i class="bi bi-tools me-1"></i> Mechanic</button></form>
-                </div>
-                <div class="col-12 col-md">
-                    <form method="post" action="{% url 'accounts:demo_login_role' 'customer' %}">{% csrf_token %}<button type="submit" class="btn btn-outline-light w-100 py-2"><i class="bi bi-person me-1"></i> Customer</button></form>
-                </div>
+            <a class="small" href="{% url 'accounts:login' %}">Standard sign in</a>
+        </div>
+        <div class="row g-2">
+            <div class="col-6 col-md">
+                <form method="post" action="{% url 'accounts:demo_login_role' 'manager' %}">{% csrf_token %}<button type="submit" class="role-entry w-100"><i class="bi bi-briefcase"></i><span>Manager</span><i class="bi bi-arrow-up-right ms-auto"></i></button></form>
+            </div>
+            <div class="col-6 col-md">
+                <form method="post" action="{% url 'accounts:demo_login_role' 'admin' %}">{% csrf_token %}<button type="submit" class="role-entry w-100"><i class="bi bi-shield-check"></i><span>Admin</span><i class="bi bi-arrow-up-right ms-auto"></i></button></form>
+            </div>
+            <div class="col-6 col-md">
+                <form method="post" action="{% url 'accounts:demo_login_role' 'receptionist' %}">{% csrf_token %}<button type="submit" class="role-entry w-100"><i class="bi bi-headset"></i><span>Reception</span><i class="bi bi-arrow-up-right ms-auto"></i></button></form>
+            </div>
+            <div class="col-6 col-md">
+                <form method="post" action="{% url 'accounts:demo_login_role' 'mechanic' %}">{% csrf_token %}<button type="submit" class="role-entry w-100"><i class="bi bi-tools"></i><span>Mechanic</span><i class="bi bi-arrow-up-right ms-auto"></i></button></form>
+            </div>
+            <div class="col-12 col-md">
+                <form method="post" action="{% url 'accounts:demo_login_role' 'customer' %}">{% csrf_token %}<button type="submit" class="role-entry w-100"><i class="bi bi-person"></i><span>Customer</span><i class="bi bi-arrow-up-right ms-auto"></i></button></form>
             </div>
         </div>
     </section>
 
-    <section id="workflow" class="mb-4">
+    <section class="mb-5">
         <div class="mb-3">
-            <span class="stat-pill mb-2"><i class="bi bi-arrow-left-right me-1"></i> End-to-end workflow</span>
-            <h2 class="h3 mb-1">From vehicle intake to delivery</h2>
-            <p class="text-secondary mb-0">The system follows the work as it moves through a workshop.</p>
+            <h2 class="h4 mb-1">A connected repair workflow</h2>
+            <p class="small text-secondary mb-0">Each stage uses the same customer, vehicle and job records.</p>
         </div>
         <div class="row g-3">
-            <div class="col-sm-6 col-xl-3">
-                <div class="surface p-3 h-100"><div class="text-info fw-bold small mb-2">01 · INTAKE</div><h3 class="h6">Customer & vehicle</h3><p class="small text-secondary mb-0">Register customers and vehicles, book appointments, and capture service requests.</p></div>
-            </div>
-            <div class="col-sm-6 col-xl-3">
-                <div class="surface p-3 h-100"><div class="text-info fw-bold small mb-2">02 · DIAGNOSIS</div><h3 class="h6">Job cards & inspection</h3><p class="small text-secondary mb-0">Record reported issues, inspection results, assigned technicians, and repair progress.</p></div>
-            </div>
-            <div class="col-sm-6 col-xl-3">
-                <div class="surface p-3 h-100"><div class="text-info fw-bold small mb-2">03 · OPERATIONS</div><h3 class="h6">Parts & billing</h3><p class="small text-secondary mb-0">Track stock, prepare itemized estimates, and issue invoices and receipts.</p></div>
-            </div>
-            <div class="col-sm-6 col-xl-3">
-                <div class="surface p-3 h-100"><div class="text-info fw-bold small mb-2">04 · FOLLOW-UP</div><h3 class="h6">Delivery & reminders</h3><p class="small text-secondary mb-0">Review reports and manage upcoming maintenance reminders.</p></div>
-            </div>
+            <div class="col-sm-6 col-xl-3"><article class="workflow-step h-100"><span>01</span><h3 class="h6 mt-3">Receive</h3><p class="small text-secondary mb-0">Register the customer and vehicle, book an appointment and record the service request.</p></article></div>
+            <div class="col-sm-6 col-xl-3"><article class="workflow-step h-100"><span>02</span><h3 class="h6 mt-3">Inspect & assign</h3><p class="small text-secondary mb-0">Create a job card, record inspection findings and assign the work to a mechanic.</p></article></div>
+            <div class="col-sm-6 col-xl-3"><article class="workflow-step h-100"><span>03</span><h3 class="h6 mt-3">Repair & bill</h3><p class="small text-secondary mb-0">Track repair progress, check parts inventory, prepare estimates and issue invoices.</p></article></div>
+            <div class="col-sm-6 col-xl-3"><article class="workflow-step h-100"><span>04</span><h3 class="h6 mt-3">Close & follow up</h3><p class="small text-secondary mb-0">Review completed work, payments, operational reports and service reminders.</p></article></div>
         </div>
     </section>
 
-    <section class="card app-card mb-4">
-        <div class="card-body p-4">
-            <div class="row g-4">
-                <div class="col-lg-6">
-                    <h2 class="h5 mb-2">AI-assisted workshop queries</h2>
-                    <p class="text-secondary small mb-0">The project includes a retrieval-augmented assistant designed to answer questions using workshop information. Open the Manager or Admin demo, then use the AI Assistant from the navigation to inspect it.</p>
-                </div>
-                <div class="col-lg-6">
-                    <h2 class="h5 mb-2">Built with</h2>
-                    <div class="d-flex flex-wrap gap-2">
-                        <span class="badge rounded-pill text-bg-dark border border-secondary">Python</span>
-                        <span class="badge rounded-pill text-bg-dark border border-secondary">Django</span>
-                        <span class="badge rounded-pill text-bg-dark border border-secondary">Django REST Framework</span>
-                        <span class="badge rounded-pill text-bg-dark border border-secondary">PostgreSQL</span>
-                        <span class="badge rounded-pill text-bg-dark border border-secondary">Bootstrap 5</span>
-                        <span class="badge rounded-pill text-bg-dark border border-secondary">Firebase / Firestore integration</span>
-                        <span class="badge rounded-pill text-bg-dark border border-secondary">RAG</span>
-                    </div>
-                    <div class="d-flex flex-wrap gap-2 mt-3">
-                        <a class="btn btn-sm btn-outline-light" href="https://github.com/chisty23/Car-Workshop-Management-System" target="_blank" rel="noopener noreferrer">View GitHub repository <i class="bi bi-arrow-up-right ms-1"></i></a>
-                    </div>
+    <section class="row g-3 mb-4">
+        <div class="col-lg-7">
+            <div class="landing-detail h-100 p-4">
+                <h2 class="h5 mb-2">AI-assisted workshop queries</h2>
+                <p class="small text-secondary mb-0">A retrieval-augmented assistant is included for asking questions against workshop information. Open the Manager or Admin demo and select AI Assistant from the navigation.</p>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="landing-detail h-100 p-4">
+                <h2 class="h5 mb-3">Technology</h2>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="tech-label">Python</span><span class="tech-label">Django</span><span class="tech-label">Django REST Framework</span><span class="tech-label">PostgreSQL</span><span class="tech-label">Bootstrap 5</span><span class="tech-label">Firebase</span><span class="tech-label">RAG</span>
                 </div>
             </div>
         </div>
     </section>
-    <p class="text-center text-secondary small mb-2">Built as a full-stack engineering project · <a href="https://github.com/chisty23" target="_blank" rel="noopener noreferrer">GitHub profile</a></p>
+    <footer class="border-top pt-3 pb-4 small text-secondary d-flex flex-wrap justify-content-between gap-2">
+        <span>Car Workshop Management System</span>
+        <span><a href="https://github.com/chisty23/Car-Workshop-Management-System" target="_blank" rel="noopener noreferrer">GitHub repository</a> · <a href="https://github.com/chisty23" target="_blank" rel="noopener noreferrer">Developer profile</a></span>
+    </footer>
 </div>
 {% endblock %}
