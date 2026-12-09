@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from chatbot.retrieval import build_retrieval_context, detect_intents
+from chatbot.database_queries import execute_read_query, queryable_schema
 from chatbot.services import _conversation_aware_retrieval_query, _smart_conversational_fallback
 from chatbot.knowledge import search_knowledge
 from chatbot.models import KnowledgeDocument
@@ -82,6 +83,39 @@ class ChatbotRetrievalTests(TestCase):
         self.assertIn('Active mechanics: 1', result.context_text)
         self.assertIn('Inactive mechanic accounts: 1', result.context_text)
 
+
+    def test_live_query_counts_mechanics_from_database(self):
+        User.objects.create_user(username='manager', password='pass12345', role='manager')
+        result = execute_read_query({
+            'model': 'mechanics',
+            'aggregates': [{'function': 'count', 'field': 'id', 'alias': 'total'}],
+            'limit': 1,
+        }, 'manager')
+        import json
+        payload = json.loads(result)
+        self.assertEqual(payload['rows'][0]['total'], 2)
+
+    def test_live_query_enforces_mechanic_job_assignment_scope(self):
+        assigned = self._create_jobcard(self.mechanic, 'DHA-1001')
+        other = self._create_jobcard(self.other_mechanic, 'DHA-1002')
+        result = execute_read_query({
+            'model': 'jobcards',
+            'fields': ['job_number', 'status'],
+            'limit': 25,
+        }, 'mechanic', self.mechanic)
+        import json
+        payload = json.loads(result)
+        returned_numbers = [row['job_number'] for row in payload['rows']]
+        self.assertIn(assigned.job_number, returned_numbers)
+        self.assertNotIn(other.job_number, returned_numbers)
+
+    def test_live_query_denies_financial_models_to_receptionist(self):
+        result = execute_read_query({'model': 'invoices', 'fields': ['invoice_number']}, 'receptionist')
+        self.assertIn('not available to this role', result)
+
+    def test_live_query_schema_hides_finance_from_receptionist(self):
+        self.assertNotIn('invoices', queryable_schema('receptionist'))
+        self.assertIn('invoices', queryable_schema('manager'))
 
     def test_detect_intents_for_estimate_and_summary(self):
         intents = detect_intents('Summarize JC-20260101-ABC123 and explain this estimate')
