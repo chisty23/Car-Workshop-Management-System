@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from chatbot.retrieval import build_retrieval_context, detect_intents
-from chatbot.database_queries import execute_read_query, queryable_schema
+from chatbot.database_queries import execute_read_query, execute_read_queries, queryable_schema
 from chatbot.services import _conversation_aware_retrieval_query, _smart_conversational_fallback
 from chatbot.knowledge import search_knowledge
 from chatbot.models import KnowledgeDocument
@@ -83,6 +83,40 @@ class ChatbotRetrievalTests(TestCase):
         self.assertIn('Active mechanics: 1', result.context_text)
         self.assertIn('Inactive mechanic accounts: 1', result.context_text)
 
+
+    def test_plural_customer_question_is_recognized_as_workshop_data(self):
+        self.assertIn('customers', detect_intents('Show me all customers'))
+
+    def test_live_query_reads_customer_records(self):
+        customer = Customer.objects.create(
+            full_name='Ayesha Rahman',
+            phone_number='01711112222',
+            email='ayesha@example.com',
+        )
+        import json
+        result = execute_read_query({
+            'model': 'customers',
+            'fields': ['full_name', 'phone_number', 'email'],
+            'filters': [{'field': 'full_name', 'lookup': 'icontains', 'value': 'Ayesha'}],
+            'limit': 10,
+        }, 'manager')
+        payload = json.loads(result)
+        self.assertEqual(payload['matching_records'], 1)
+        self.assertEqual(payload['rows'][0]['full_name'], customer.full_name)
+
+    def test_live_query_can_return_multiple_role_checked_result_sets(self):
+        self._create_jobcard(self.mechanic, 'DHA-4001')
+        import json
+        result = execute_read_queries({
+            'queries': [
+                {'model': 'customers', 'fields': ['full_name'], 'limit': 10},
+                {'model': 'vehicles', 'fields': ['registration_number', 'brand'], 'limit': 10},
+            ],
+        }, 'manager')
+        payload = json.loads(result)
+        self.assertEqual(len(payload['query_results']), 2)
+        self.assertEqual(payload['query_results'][0]['database'], 'customers')
+        self.assertEqual(payload['query_results'][1]['database'], 'vehicles')
 
     def test_live_query_counts_mechanics_from_database(self):
         User.objects.create_user(username='manager', password='pass12345', role='manager')
