@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
 from typing import Any
 
 from django.contrib.auth import get_user_model
@@ -43,7 +42,7 @@ MODEL_ACCESS = {
     },
     'vehicles': {
         'model': Vehicle,
-        'roles': {'admin', 'manager', 'receptionist', 'mechanic'},
+        'roles': {'admin', 'manager', 'receptionist'},
         'fields': {'registration_number', 'brand', 'model_name', 'manufacture_year', 'fuel_type', 'color', 'created_at', 'updated_at', 'customer__full_name'},
         'filter_fields': {'registration_number', 'brand', 'model_name', 'manufacture_year', 'fuel_type', 'color', 'created_at', 'updated_at', 'customer__full_name'},
         'aggregate_fields': {'id', 'manufacture_year'},
@@ -130,7 +129,7 @@ def execute_read_query(plan: dict[str, Any], role: str, user=None) -> str:
 
     model = spec['model']
     allowed_fields = spec['fields'].get(role, spec['fields']) if isinstance(spec['fields'], dict) else spec['fields']
-    allowed_filters = spec['filter_fields']
+    allowed_filters = spec['filter_fields'] & allowed_fields
     queryset = model.objects.all()
 
     # Enforce row-level access independently of the AI-generated plan.
@@ -174,7 +173,7 @@ def execute_read_query(plan: dict[str, Any], role: str, user=None) -> str:
         function = item.get('function')
         field = item.get('field', 'id')
         output = item.get('alias', function)
-        if function not in AGGREGATES or field not in spec['aggregate_fields']:
+        aggregate_fields = spec['aggregate_fields']\n        if role == 'mechanic':\n            aggregate_fields = aggregate_fields - {'estimated_cost', 'unit_cost', 'standard_price'}\n        if function not in AGGREGATES or field not in aggregate_fields:
             return 'The requested calculation is outside the permitted database fields.'
         if not isinstance(output, str) or not re.fullmatch(r'[a-z][a-z0-9_]{0,24}', output):
             return 'A database calculation name was invalid.'
