@@ -1,5 +1,7 @@
 # Car Workshop Management System
 
+[![Django CI](https://github.com/chisty23/Car-Workshop-Management-System/actions/workflows/django-ci.yml/badge.svg?branch=main)](https://github.com/chisty23/Car-Workshop-Management-System/actions/workflows/django-ci.yml)
+
 A deployed, full-stack workshop operations platform built with Django. It connects customer and vehicle intake, repair job cards, technician workflows, inventory, estimates, invoices, service reminders, reports, and an AI-assisted workshop query experience.
 
 **Live application:** https://car-workshop-system-rkhx.onrender.com/  
@@ -60,7 +62,7 @@ The Django project is split into domain apps so each part of the workshop has a 
 | `reports` | Operational reporting and service reminders |
 | `chatbot` | AI assistant |
 
-The demo sandbox is implemented in `car_workshop/demo.py`, `car_workshop/demo_middleware.py`, and the `demo_login` view in `car_workshop/accounts/views.py`.
+The demo sandbox is implemented in `car_workshop/car_workshop/demo.py`, `car_workshop/car_workshop/demo_middleware.py`, and the `demo_login` view in `car_workshop/accounts/views.py`.
 
 ## Run locally
 
