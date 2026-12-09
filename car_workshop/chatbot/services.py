@@ -13,7 +13,7 @@ from django.db import transaction
 from .models import ChatHistory
 from .prompts import SYSTEM_PROMPT
 from .retrieval import RetrievalResult, build_retrieval_context, detect_intents
-from .database_queries import execute_read_query, queryable_schema
+from .database_queries import execute_read_queries, queryable_schema
 
 
 logger = logging.getLogger(__name__)
@@ -314,22 +314,30 @@ def _plan_live_database_query(question: str, role: str) -> dict | None:
     if not schema:
         return None
     planner_system = (
-        'You are a database query planner for a car workshop application. '
-        'Decide whether the user question needs live workshop database records. '
-        'Return exactly one JSON object and no markdown. Never generate SQL, code, '
-        'write operations, model names, fields, or relationship paths outside the schema. '
-        'If the user is making small talk or asking general knowledge, return '
-        '{"needs_database": false}. Otherwise select the closest permitted model. '
-        'Use only the listed fields. Filters must be objects with field, lookup, value. '
-        'Allowed lookups: exact, iexact, icontains, contains, istartswith, iendswith, '
-        'in, gte, gt, lte, lt, isnull. Aggregates may use count, sum, average, min, max. '
-        'For counts use count on id. Use group_by for comparisons by mechanic, status, '
-        'part, service, or date when useful. Use ISO dates for date filters. '
-        'Do not request private fields. Do not invent values. Prefer a small result set. '
-        'JSON shape: {"needs_database":true,"model":"jobcards","fields":["job_number","status"],'
-        '"filters":[{"field":"status","lookup":"exact","value":"in_progress"}],'
-        '"group_by":[],"aggregates":[{"function":"count","field":"id","alias":"count"}],'
-        '"order_by":["-count"],"limit":15}.'
+        'You are the natural-language query planner for a live car workshop database. '
+        'Your job is to translate the user intent into one or more safe database read plans. '
+        'Return exactly one JSON object, no markdown. Never generate SQL, Python, code, '
+        'write operations, or any model/field/lookup not present in the supplied schema. '
+        'Use needs_database=false only for greetings, small talk, or questions unrelated to '
+        'workshop records. If a question asks about workshop customers, vehicles, mechanics, '
+        'repairs, appointments, services, inventory, estimates, invoices, counts, lists, '
+        'comparisons, trends, or operational performance, use the database. When uncertain '
+        'whether a workshop fact needs a lookup, query the database rather than guessing. '
+        'The schema lists each permitted model alias with readable_fields, filterable_fields, '
+        'and aggregate_fields. Use only fields from the matching list. Do not confuse model '
+        'aliases: customer records use customers; staff mechanic records use mechanics; '
+        'repair records use jobcards. Use up to four queries when a question needs information '
+        'from multiple workshop areas or separate calculations. Keep each query independent; '
+        'the final assistant will synthesize the returned result sets. Do not invent values. '
+        'Filters are objects with field, lookup, value. Allowed lookups: exact, iexact, '
+        'icontains, contains, istartswith, iendswith, in, gte, gt, lte, lt, isnull. '
+        'Aggregates: count, sum, average, min, max. Use count on id for record counts. '
+        'Use group_by for rankings and comparisons when possible. Use ISO dates for date filters. '
+        'Use only role-authorized fields and never try to bypass access restrictions. '
+        'Prefer a small result set, with limit at most 25. '
+        'JSON shape: {"needs_database":true,"queries":[{"model":"customers",'
+        '"fields":["full_name","phone_number"],"filters":[],"group_by":[],'
+        '"aggregates":[],"order_by":["full_name"],"limit":20}]}.'
     )
     planner_user = (
         f'Signed-in role: {role}.\n'
@@ -375,7 +383,7 @@ def _live_database_context(question: str, role: str, user=None) -> str:
     plan = _plan_live_database_query(question, role)
     if not plan:
         return ''
-    result = execute_read_query(plan, role, user)
+    result = execute_read_queries(plan, role, user)
     return 'Live database query result (read-only):\n' + result
 
 def answer_question(question: str, user) -> tuple[str, ChatHistory]:
