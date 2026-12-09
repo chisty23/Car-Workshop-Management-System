@@ -13,6 +13,7 @@ from django.db import transaction
 from .models import ChatHistory
 from .prompts import SYSTEM_PROMPT
 from .retrieval import RetrievalResult, build_retrieval_context, detect_intents
+from .database_queries import execute_read_query, queryable_schema
 
 
 logger = logging.getLogger(__name__)
@@ -305,6 +306,78 @@ def _smart_conversational_fallback(question: str, context_text: str, role: str) 
     )
 
 
+
+
+def _plan_live_database_query(question: str, role: str) -> dict | None:
+    """Ask the configured model for a constrained ORM query plan, never SQL."""
+    schema = queryable_schema(role)
+    if not schema:
+        return None
+    planner_system = (
+        'You are a database query planner for a car workshop application. '
+        'Decide whether the user question needs live workshop database records. '
+        'Return exactly one JSON object and no markdown. Never generate SQL, code, '
+        'write operations, model names, fields, or relationship paths outside the schema. '
+        'If the user is making small talk or asking general knowledge, return '
+        '{"needs_database": false}. Otherwise select the closest permitted model. '
+        'Use only the listed fields. Filters must be objects with field, lookup, value. '
+        'Allowed lookups: exact, iexact, icontains, contains, istartswith, iendswith, '
+        'in, gte, gt, lte, lt, isnull. Aggregates may use count, sum, average, min, max. '
+        'For counts use count on id. Use group_by for comparisons by mechanic, status, '
+        'part, service, or date when useful. Use ISO dates for date filters. '
+        'Do not request private fields. Do not invent values. Prefer a small result set. '
+        'JSON shape: {"needs_database":true,"model":"jobcards","fields":["job_number","status"],'
+        '"filters":[{"field":"status","lookup":"exact","value":"in_progress"}],'
+        '"group_by":[],"aggregates":[{"function":"count","field":"id","alias":"count"}],'
+        '"order_by":["-count"],"limit":15}.'
+    )
+    planner_user = (
+        f'Signed-in role: {role}.\n'
+        f'Allowed database schema (model aliases and readable fields): {json.dumps(schema)}\n'
+        f'User question: {question[:1500]}'
+    )
+    configs = []
+    groq_key = _groq_api_key()
+    openrouter_key = os.getenv('OPENROUTER_API_KEY') or getattr(settings, 'OPENROUTER_API_KEY', '')
+    openai_key = os.getenv('OPENAI_API_KEY')
+    if groq_key:
+        configs.append((GROQ_URL, groq_key, os.getenv('GROQ_MODEL', 'openai/gpt-oss-120b'), {'max_completion_tokens': 900}))
+    if openrouter_key:
+        configs.append((OPENROUTER_URL, openrouter_key, os.getenv('OPENROUTER_MODEL', getattr(settings, 'OPENROUTER_MODEL', 'openai/gpt-4o-mini')), {'max_tokens': 900}))
+    if openai_key:
+        configs.append((OPENAI_URL, openai_key, os.getenv('OPENAI_MODEL', 'gpt-4o-mini'), {'max_tokens': 900}))
+
+    for url, key, model, token_setting in configs:
+        try:
+            payload = {
+                'model': model,
+                'messages': [
+                    {'role': 'system', 'content': planner_system},
+                    {'role': 'user', 'content': planner_user},
+                ],
+                'temperature': 0,
+                **token_setting,
+            }
+            raw = _post_chat_completion(url, key, payload)
+            start, end = raw.find('{'), raw.rfind('}')
+            if start < 0 or end <= start:
+                continue
+            plan = json.loads(raw[start:end + 1])
+            if isinstance(plan, dict) and plan.get('needs_database') is True:
+                return plan
+            return None
+        except Exception:
+            logger.exception('Live database query planning failed.')
+    return None
+
+
+def _live_database_context(question: str, role: str, user=None) -> str:
+    plan = _plan_live_database_query(question, role)
+    if not plan:
+        return ''
+    result = execute_read_query(plan, role, user)
+    return 'Live database query result (read-only):\\n' + result
+
 def answer_question(question: str, user) -> tuple[str, ChatHistory]:
     role = getattr(user, 'role', 'receptionist') or 'receptionist'
     conversation_history = _recent_conversation(user)
@@ -325,6 +398,17 @@ def answer_question(question: str, user) -> tuple[str, ChatHistory]:
         retrieval.source_count,
         retrieval_query != question,
     )
+
+    # A schema-constrained planner supplements legacy intent retrieval so
+    # unusual questions can still query live records without adding keywords.
+    try:
+        live_context = _live_database_context(retrieval_query, role, user)
+        if live_context:
+            retrieval.context_text = '\\n\\n'.join(filter(None, [retrieval.context_text, live_context]))
+            retrieval.source_count += 1
+            logger.info('Live database query context attached for role=%s', role)
+    except Exception:
+        logger.exception('Live database retrieval failed; continuing with standard retrieval.')
 
     providers = []
     groq_key = _groq_api_key()
