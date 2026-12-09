@@ -87,6 +87,17 @@ class ChatbotRetrievalTests(TestCase):
     def test_plural_customer_question_is_recognized_as_workshop_data(self):
         self.assertIn('customers', detect_intents('Show me all customers'))
 
+    def test_manager_customer_directory_retrieval_includes_customer_records(self):
+        Customer.objects.create(
+            full_name='Ayesha Rahman',
+            phone_number='01711112222',
+            email='ayesha@example.com',
+        )
+        from chatbot.retrieval import build_retrieval_context
+        result = build_retrieval_context('Show me all customers', role='manager')
+        self.assertIn('Ayesha Rahman', result.context_text)
+        self.assertIn('01711112222', result.context_text)
+
     def test_live_query_reads_customer_records(self):
         customer = Customer.objects.create(
             full_name='Ayesha Rahman',
