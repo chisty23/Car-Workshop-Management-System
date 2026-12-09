@@ -937,3 +937,52 @@ input[type="datetime-local"], input[type="tel"], select {
     .landing-wrap .hero-title { font-size: 2.1rem !important; }
     .landing-wrap .card-body { padding: 1.15rem !important; }
 }
+
+
+/* Landing page components */
+.landing-intro { border-bottom: 1px solid #dfe5ea; margin-bottom: 2rem; }
+.landing-facts, .landing-detail { background: #fff; border: 1px solid #e0e6eb; border-radius: 8px; }
+.landing-facts { color: #273746; }
+.landing-facts strong { color: #213f56; font-size: .9rem; }
+.role-entry {
+    min-height: 66px; display: flex; align-items: center; gap: .7rem;
+    padding: .85rem 1rem; border: 1px solid #dce3e9; border-radius: 6px;
+    background: #fff; color: #31485a; font-weight: 600; text-align: left;
+    transition: border-color .15s ease, background .15s ease;
+}
+.role-entry > i:first-child { color: #b56832; font-size: 1.1rem; }
+.role-entry:hover { border-color: #9aafbf; background: #f7f9fa; }
+.workflow-step { padding: 1.25rem; background: #fff; border: 1px solid #e0e6eb; border-radius: 7px; }
+.workflow-step > span { display: inline-flex; color: #b56832; font-size: .78rem; font-weight: 700; letter-spacing: .08em; }
+.workflow-step h3 { color: #263b4d; }
+.tech-label { display: inline-flex; padding: .35rem .6rem; background: #f1f4f6; border: 1px solid #e1e7eb; border-radius: 4px; color: #526575; font-size: .75rem; font-weight: 600; }
+.landing-page a { color: #1e5b86; }
+.landing-page a:hover { color: #b56832; }
+@media (max-width: 575.98px) {
+    .role-entry { min-height: 58px; padding: .75rem; font-size: .9rem; }
+    .landing-intro { padding-top: 1.5rem !important; }
+}
+[data-theme="dark"] {
+    --app-bg: #07111e;
+    --app-bg-gradient: linear-gradient(180deg, #07111e 0%, #030712 100%);
+    --app-surface: #0f172a;
+    --app-surface-solid: #0f172a;
+    --app-surface-hover: #1e293b;
+    --app-card-bg: #0d1626;
+    --app-border: rgba(255,255,255,.09);
+    --app-border-hover: rgba(255,255,255,.2);
+    --app-accent: #06b6d4;
+    --app-accent-rgb: 6,182,212;
+    --app-accent-glow: rgba(6,182,212,.2);
+    --app-primary: #3b82f6;
+    --app-primary-hover: #2563eb;
+    --app-text: #f1f5f9;
+    --app-text-muted: #94a3b8;
+}
+[data-theme="dark"] .landing-facts, [data-theme="dark"] .landing-detail,
+[data-theme="dark"] .workflow-step, [data-theme="dark"] .role-entry {
+    background: #0f172a; color: #e2e8f0; border-color: rgba(255,255,255,.1);
+}
+[data-theme="dark"] .landing-facts strong, [data-theme="dark"] .workflow-step h3 { color: #e2e8f0; }
+[data-theme="dark"] .landing-intro { border-color: rgba(255,255,255,.1); }
+[data-theme="dark"] .role-entry:hover { background: #1e293b; }
