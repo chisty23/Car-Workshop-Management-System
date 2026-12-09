@@ -316,7 +316,7 @@ def answer_question(question: str, user) -> tuple[str, ChatHistory]:
         # Do not let old workshop answers in ChatHistory leak into unrelated small talk.
         provider_history = _general_conversation_history(conversation_history)
     else:
-        retrieval = build_retrieval_context(retrieval_query, role)
+        retrieval = build_retrieval_context(retrieval_query, role, user)
         provider_history = conversation_history
     logger.info(
         'Chatbot retrieval completed: role=%s intent=%s sources=%s follow_up=%s',
