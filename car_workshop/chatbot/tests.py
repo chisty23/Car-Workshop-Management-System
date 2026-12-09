@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from chatbot.retrieval import build_retrieval_context, detect_intents
-from chatbot.services import _conversation_aware_retrieval_query
+from chatbot.services import _conversation_aware_retrieval_query, _smart_conversational_fallback
 
 
 User = get_user_model()
@@ -39,6 +39,20 @@ class ChatbotRetrievalTests(TestCase):
         history = [{'role': 'user', 'content': 'Show me active repair jobs'}]
         query = _conversation_aware_retrieval_query('How many brake pads are in stock?', history)
         self.assertEqual(query, 'How many brake pads are in stock?')
+    
+    def test_general_statement_does_not_reuse_old_workshop_topic(self):
+        history = [{'role': 'user', 'content': 'Show me the active repair jobs'}]
+        query = _conversation_aware_retrieval_query('I have a cow', history)
+        self.assertEqual(query, 'I have a cow')
+
+    def test_general_fallback_does_not_dump_workshop_records(self):
+        answer = _smart_conversational_fallback(
+            'I have a cow',
+            'Customer: unrelated customer record',
+            'receptionist',
+        )
+        self.assertNotIn('unrelated customer record', answer)
+        self.assertEqual(answer, 'Oh, nice! Tell me more.')
 
     def test_mechanic_cannot_get_billing_context(self):
         result = build_retrieval_context('Show invoice total for customer', role='mechanic')
