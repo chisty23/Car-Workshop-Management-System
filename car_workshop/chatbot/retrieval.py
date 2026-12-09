@@ -462,7 +462,7 @@ def build_retrieval_context(question: str, role: str = 'admin', user=None) -> Re
         'admin': {'customer', 'vehicle', 'jobcard', 'service', 'part', 'invoice', 'estimate', 'stock_movement', 'jobcard_status_log'},
         'manager': {'customer', 'vehicle', 'jobcard', 'service', 'part', 'invoice', 'estimate', 'stock_movement', 'jobcard_status_log'},
         'receptionist': {'customer', 'vehicle', 'jobcard', 'service', 'part'},
-        'mechanic': {'vehicle', 'jobcard', 'service', 'part'},
+        'mechanic': {'service', 'part'},
     }
     allowed_kinds = role_document_scope.get(role, set())
     knowledge_context = build_knowledge_context(question, allowed_kinds=allowed_kinds) if intents != ['general'] else ''
