@@ -13,6 +13,13 @@ class ChatbotRetrievalTests(TestCase):
         self.user = User.objects.create_user(username='tester', password='pass12345')
         self.mechanic = User.objects.create_user(username='mech', password='pass12345', role='mechanic')
 
+    def test_ordinary_question_with_ever_is_not_misclassified_as_ev(self):
+        self.assertEqual(detect_intents('Have you ever been to BD?'), ['general'])
+
+    def test_ev_as_standalone_term_is_still_detected_as_news(self):
+        self.assertIn('news', detect_intents('Tell me about EV recalls'))
+
+
     def test_detect_intents_for_inventory_question(self):
         intents = detect_intents('How many brake pads are available?')
         self.assertIn('inventory', intents)
