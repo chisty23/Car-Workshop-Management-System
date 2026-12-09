@@ -5,6 +5,9 @@ from chatbot.retrieval import build_retrieval_context, detect_intents
 from chatbot.services import _conversation_aware_retrieval_query, _smart_conversational_fallback
 from chatbot.knowledge import search_knowledge
 from chatbot.models import KnowledgeDocument
+from customers.models import Customer
+from vehicles.models import Vehicle
+from jobcards.models import JobCard
 
 
 User = get_user_model()
@@ -14,6 +17,7 @@ class ChatbotRetrievalTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='tester', password='pass12345')
         self.mechanic = User.objects.create_user(username='mech', password='pass12345', role='mechanic')
+        self.other_mechanic = User.objects.create_user(username='other_mech', password='pass12345', role='mechanic')
 
     def test_ordinary_question_with_ever_is_not_misclassified_as_ev(self):
         self.assertEqual(detect_intents('Have you ever been to BD?'), ['general'])
@@ -111,6 +115,65 @@ class ChatbotRetrievalTests(TestCase):
             {'role': 'assistant', 'content': 'What is its name?'},
         ]
         self.assertEqual(_general_conversation_history(history), history)
+
+
+    def _create_jobcard(self, mechanic, registration):
+        customer = Customer.objects.create(
+            full_name=f'Customer {registration}',
+            phone_number=f'017{registration[-8:]}',
+        )
+        vehicle = Vehicle.objects.create(
+            customer=customer,
+            registration_number=registration,
+            brand='Toyota',
+            model_name='Corolla',
+        )
+        return JobCard.objects.create(
+            customer=customer,
+            vehicle=vehicle,
+            assigned_mechanic=mechanic,
+            complaint=f'Private complaint for {registration}',
+            diagnosis=f'Private diagnosis for {registration}',
+            work_notes=f'Internal notes for {registration}',
+        )
+
+    def test_mechanic_retrieval_only_includes_assigned_jobcards(self):
+        assigned = self._create_jobcard(self.mechanic, 'DHA-1234')
+        other = self._create_jobcard(self.other_mechanic, 'DHA-5678')
+
+        result = build_retrieval_context('Show repair history', role='mechanic', user=self.mechanic)
+
+        self.assertIn(assigned.job_number, result.context_text)
+        self.assertNotIn(other.job_number, result.context_text)
+        self.assertNotIn('DHA-5678', result.context_text)
+
+    def test_mechanic_without_user_context_gets_no_jobcard_records(self):
+        self._create_jobcard(self.mechanic, 'DHA-1234')
+
+        result = build_retrieval_context('Show repair history', role='mechanic')
+
+        self.assertNotIn('DHA-1234', result.context_text)
+
+    def test_receptionist_jobcard_summary_hides_internal_notes(self):
+        jobcard = self._create_jobcard(self.mechanic, 'DHA-9876')
+
+        result = build_retrieval_context(
+            f'Summarize {jobcard.job_number}',
+            role='receptionist',
+        )
+
+        self.assertIn(jobcard.job_number, result.context_text)
+        self.assertNotIn('Private complaint', result.context_text)
+        self.assertNotIn('Private diagnosis', result.context_text)
+        self.assertNotIn('Internal notes', result.context_text)
+
+    def test_receptionist_cannot_retrieve_estimate_breakdowns(self):
+        result = build_retrieval_context('Show estimate details', role='receptionist')
+        self.assertIn('Estimate and pricing breakdowns are restricted', result.context_text)
+
+    def test_mechanic_cannot_retrieve_customer_directory(self):
+        result = build_retrieval_context('Show customer list', role='mechanic', user=self.mechanic)
+        self.assertIn('Customer directory access is restricted', result.context_text)
 
     def test_mechanic_cannot_get_billing_context(self):
         result = build_retrieval_context('Show invoice total for customer', role='mechanic')
