@@ -376,7 +376,7 @@ def _live_database_context(question: str, role: str, user=None) -> str:
     if not plan:
         return ''
     result = execute_read_query(plan, role, user)
-    return 'Live database query result (read-only):\\n' + result
+    return 'Live database query result (read-only):\n' + result
 
 def answer_question(question: str, user) -> tuple[str, ChatHistory]:
     role = getattr(user, 'role', 'receptionist') or 'receptionist'
@@ -404,7 +404,7 @@ def answer_question(question: str, user) -> tuple[str, ChatHistory]:
     try:
         live_context = _live_database_context(retrieval_query, role, user)
         if live_context:
-            retrieval.context_text = '\\n\\n'.join(filter(None, [retrieval.context_text, live_context]))
+            retrieval.context_text = '\n\n'.join(filter(None, [retrieval.context_text, live_context]))
             retrieval.source_count += 1
             logger.info('Live database query context attached for role=%s', role)
     except Exception:
