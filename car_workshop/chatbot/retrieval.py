@@ -42,7 +42,7 @@ REPAIR_STATUS_MAP = {
 
 def _contains_keyword(text: str, keyword: str) -> bool:
     """Match whole words/phrases so short terms like 'ev' don't match inside 'ever'."""
-    pattern = r'(?<!\\w)' + re.escape(keyword.lower()) + r'(?!\\w)'
+    pattern = r'(?<!\w)' + re.escape(keyword.lower()) + r'(?!\w)'
     return re.search(pattern, text) is not None
 
 
