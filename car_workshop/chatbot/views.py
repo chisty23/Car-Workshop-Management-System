@@ -48,7 +48,6 @@ def chatbot_ask(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'Method not allowed.'}, status=405)
 
-    payload = {}
     if request.content_type and 'application/json' in request.content_type:
         try:
             payload = json.loads(request.body.decode('utf-8') or '{}')
@@ -61,7 +60,10 @@ def chatbot_ask(request):
     if not question:
         return JsonResponse({'error': 'Question is required.'}, status=400)
 
-    answer, history = answer_question(question, request.user)
+    try:
+        answer, history = answer_question(question, request.user)
+    except RuntimeError as exc:
+        return JsonResponse({'error': str(exc)}, status=503)
 
     return JsonResponse(
         {
