@@ -216,7 +216,7 @@ def _build_repair_context(question: str, role: str = 'admin', user=None) -> tupl
     return '\n'.join(lines), len(jobcards)
 
 
-def _build_inventory_context(question: str) -> tuple[str, int]:
+def _build_inventory_context(question: str, role: str = 'admin') -> tuple[str, int]:
     text = question.lower()
     term = extract_inventory_term(question)
     query = Part.objects.filter(is_active=True)
@@ -251,8 +251,9 @@ def _build_inventory_context(question: str) -> tuple[str, int]:
     for part in parts:
         gap = max(part.reorder_level - part.quantity_on_hand, 0)
         restock_note = f' | Restock gap: {gap}' if wants_restock else ''
+        cost_note = f', unit cost {part.unit_cost}' if role in {'admin', 'manager'} else ''
         lines.append(
-            f'- {part.part_number} - {part.name}: {part.quantity_on_hand} in stock, reorder level {part.reorder_level}, unit cost {part.unit_cost}{restock_note}'
+            f'- {part.part_number} - {part.name}: {part.quantity_on_hand} in stock, reorder level {part.reorder_level}{cost_note}{restock_note}'
         )
 
     if wants_restock:
@@ -430,14 +431,15 @@ def _build_billing_context(question: str) -> tuple[str, int]:
     return '\n'.join(lines), len(invoices)
 
 
-def _build_service_context() -> tuple[str, int]:
+def _build_service_context(role: str = 'admin') -> tuple[str, int]:
     services = list(Service.objects.filter(is_active=True).order_by('name')[:20])
     if not services:
         return 'No active services were found.', 0
 
     lines = ['Active services:']
     for service in services:
-        lines.append(f'- {service.code} - {service.name}: standard price {service.standard_price}')
+        price_note = f': standard price {service.standard_price}' if role in {'admin', 'manager'} else ''
+        lines.append(f'- {service.code} - {service.name}{price_note}')
     return '\n'.join(lines), len(services)
 
 
@@ -462,7 +464,7 @@ def build_retrieval_context(question: str, role: str = 'admin', user=None) -> Re
         'admin': {'customer', 'vehicle', 'jobcard', 'service', 'part', 'invoice', 'estimate', 'stock_movement', 'jobcard_status_log'},
         'manager': {'customer', 'vehicle', 'jobcard', 'service', 'part', 'invoice', 'estimate', 'stock_movement', 'jobcard_status_log'},
         'receptionist': {'customer', 'vehicle', 'jobcard', 'service', 'part'},
-        'mechanic': {'service', 'part'},
+        'mechanic': set(),
     }
     allowed_kinds = role_document_scope.get(role, set())
     knowledge_context = build_knowledge_context(question, allowed_kinds=allowed_kinds) if intents != ['general'] else ''
@@ -480,9 +482,12 @@ def build_retrieval_context(question: str, role: str = 'admin', user=None) -> Re
                 source_count += history_count
 
     if 'inventory' in intents:
-        inventory_context, count = _build_inventory_context(question)
-        blocks.append(inventory_context)
-        source_count += count
+        if role in {'admin', 'manager', 'mechanic'}:
+            inventory_context, count = _build_inventory_context(question, role)
+            blocks.append(inventory_context)
+            source_count += count
+        else:
+            blocks.append('Inventory records are restricted for this role.')
 
     if 'customers' in intents:
         if role == 'mechanic':
@@ -509,7 +514,7 @@ def build_retrieval_context(question: str, role: str = 'admin', user=None) -> Re
             blocks.append('Billing data is restricted for this role.')
 
     if 'services' in intents:
-        service_context, count = _build_service_context()
+        service_context, count = _build_service_context(role)
         blocks.append(service_context)
         source_count += count
 
