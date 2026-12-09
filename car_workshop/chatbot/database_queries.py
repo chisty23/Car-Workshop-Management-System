@@ -109,15 +109,52 @@ LOOKUPS = {'exact', 'iexact', 'icontains', 'contains', 'istartswith', 'iendswith
 AGGREGATES = {'count': Count, 'sum': Sum, 'average': Avg, 'min': Min, 'max': Max}
 
 
-def queryable_schema(role: str) -> dict[str, list[str]]:
-    """Small schema sent to the planner; only role-authorized fields are exposed."""
+def queryable_schema(role: str) -> dict[str, dict[str, list[str]]]:
+    """Describe readable, filterable, and aggregatable fields allowed for this role."""
     schema = {}
     for alias, spec in MODEL_ACCESS.items():
         if role not in spec['roles']:
             continue
         fields = spec['fields'].get(role, spec['fields']) if isinstance(spec['fields'], dict) else spec['fields']
-        schema[alias] = sorted(fields)
+        aggregate_fields = set(spec['aggregate_fields'])
+        if role not in {'admin', 'manager'}:
+            aggregate_fields = {'id'}
+            if role == 'mechanic' and alias == 'jobcards':
+                aggregate_fields.add('labor_hours')
+        schema[alias] = {
+            'readable_fields': sorted(fields),
+            'filterable_fields': sorted(spec['filter_fields'] & fields),
+            'aggregate_fields': sorted(aggregate_fields),
+        }
     return schema
+
+
+def execute_read_queries(plan: dict[str, Any], role: str, user=None) -> str:
+    """Execute up to four independently validated, bounded, read-only queries."""
+    queries = plan.get('queries')
+    if queries is None:
+        queries = [plan]
+    if not isinstance(queries, list) or not queries or len(queries) > 4:
+        return json.dumps({'error': 'The requested database query set was invalid.'})
+
+    results = []
+    for index, query_plan in enumerate(queries, start=1):
+        if not isinstance(query_plan, dict):
+            results.append({'query': index, 'error': 'The requested database query was invalid.'})
+            continue
+        result = execute_read_query(query_plan, role, user)
+        try:
+            parsed = json.loads(result)
+            if not isinstance(parsed, dict):
+                parsed = {'result': parsed}
+        except (TypeError, ValueError):
+            parsed = {'error': result}
+        results.append({'query': index, **parsed})
+
+    return json.dumps({
+        'query_results': results,
+        'note': 'Each result is a live, read-only query against the current workshop database.',
+    }, default=str, ensure_ascii=False)
 
 
 def execute_read_query(plan: dict[str, Any], role: str, user=None) -> str:
