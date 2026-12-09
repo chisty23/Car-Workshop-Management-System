@@ -444,7 +444,15 @@ def build_retrieval_context(question: str, role: str = 'admin') -> RetrievalResu
     blocks: list[str] = []
     source_count = 0
 
-    knowledge_context = build_knowledge_context(question)
+    # Keep indexed retrieval inside the signed-in role's data scope.
+    role_document_scope = {
+        'admin': {'customer', 'vehicle', 'jobcard', 'service', 'part', 'invoice', 'estimate', 'stock_movement', 'jobcard_status_log'},
+        'manager': {'customer', 'vehicle', 'jobcard', 'service', 'part', 'invoice', 'estimate', 'stock_movement', 'jobcard_status_log'},
+        'receptionist': {'customer', 'vehicle', 'jobcard', 'service', 'part'},
+        'mechanic': {'vehicle', 'jobcard', 'service', 'part'},
+    }
+    allowed_kinds = role_document_scope.get(role, set())
+    knowledge_context = build_knowledge_context(question, allowed_kinds=allowed_kinds) if intents != ['general'] else ''
     if knowledge_context:
         blocks.append(knowledge_context)
 
