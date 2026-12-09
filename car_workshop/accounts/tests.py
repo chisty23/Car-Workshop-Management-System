@@ -224,3 +224,26 @@ class StakeholderDashboardTests(TestCase):
 
 
 
+
+
+class RecruiterLandingPageTests(TestCase):
+    def test_homepage_explains_project_and_exposes_all_demo_roles(self):
+        response = self.client.get(reverse('accounts:home'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Run a workshop from one system.')
+        self.assertContains(response, 'name="description"')
+
+        for role in ['manager', 'admin', 'receptionist', 'mechanic', 'customer']:
+            self.assertContains(
+                response,
+                reverse('accounts:demo_login_role', args=[role]),
+            )
+
+    def test_homepage_links_to_live_source_repository(self):
+        response = self.client.get(reverse('accounts:home'))
+
+        self.assertContains(
+            response,
+            'https://github.com/chisty23/Car-Workshop-Management-System',
+        )
