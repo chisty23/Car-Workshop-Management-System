@@ -265,20 +265,32 @@ def _build_inventory_context(question: str, role: str = 'admin') -> tuple[str, i
 
 
 def _build_customer_vehicle_context(question: str) -> tuple[str, int]:
+    """Return customer directory records and their linked vehicles."""
     customer_name = extract_customer_name(question)
-    query = Vehicle.objects.select_related('customer')
+    customers_query = Customer.objects.all()
+    vehicles_query = Vehicle.objects.select_related('customer')
 
     if customer_name:
-        query = query.filter(customer__full_name__icontains=customer_name)
+        customers_query = customers_query.filter(full_name__icontains=customer_name)
+        vehicles_query = vehicles_query.filter(customer__full_name__icontains=customer_name)
 
-    vehicles = list(query.order_by('registration_number')[:15])
-    if not vehicles:
-        return 'No matching vehicles were found.', 0
+    customers = list(customers_query.order_by('full_name')[:20])
+    vehicles = list(vehicles_query.order_by('registration_number')[:20])
+    if not customers and not vehicles:
+        return 'No matching customer or vehicle records were found.', 0
 
-    lines = ['Relevant vehicles:']
-    for vehicle in vehicles:
-        lines.append(f'- {_format_vehicle(vehicle)}')
-    return '\n'.join(lines), len(vehicles)
+    lines = ['Customer records:']
+    for customer in customers:
+        contact = f' | Phone: {customer.phone_number}' if customer.phone_number else ''
+        email = f' | Email: {customer.email}' if customer.email else ''
+        lines.append(f'- {customer.full_name}{contact}{email}')
+
+    if vehicles:
+        lines.append('Linked vehicle records:')
+        for vehicle in vehicles:
+            lines.append(f'- {_format_vehicle(vehicle)}')
+
+    return '\n'.join(lines), len(customers) + len(vehicles)
 
 
 def _build_customer_history_context(question: str, role: str = 'admin', user=None) -> tuple[str, int]:
