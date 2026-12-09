@@ -40,13 +40,23 @@ REPAIR_STATUS_MAP = {
 }
 
 
+def _contains_keyword(text: str, keyword: str) -> bool:
+    """Match whole words/phrases so short terms like 'ev' don't match inside 'ever'."""
+    pattern = r'(?<!\\w)' + re.escape(keyword.lower()) + r'(?!\\w)'
+    return re.search(pattern, text) is not None
+
+
+def _contains_any_keyword(text: str, keywords: list[str]) -> bool:
+    return any(_contains_keyword(text, keyword) for keyword in keywords)
+
+
 def detect_intents(question: str) -> list[str]:
     text = question.lower()
     intents = []
 
-    if any(
-        keyword in text
-        for keyword in [
+    if _contains_any_keyword(
+        text,
+        [
             'inventory',
             'inventories',
             'stock',
@@ -69,27 +79,27 @@ def detect_intents(question: str) -> list[str]:
         ]
     ):
         intents.append('inventory')
-    if any(keyword in text for keyword in ['repair', 'repair history', 'job card', 'jobcard', 'car', 'vehicle', 'waiting', 'under repair', 'service history']):
+    if _contains_any_keyword(text, ['repair', 'repair history', 'job card', 'jobcard', 'car', 'vehicle', 'waiting', 'under repair', 'service history']):
         intents.append('repairs')
-    if any(keyword in text for keyword in ['summarize jc', 'summary of jc', 'job card summary', 'jc-']):
+    if _contains_any_keyword(text, ['summarize jc', 'summary of jc', 'job card summary', 'jc-']):
         intents.append('jobcard_summary')
-    if any(keyword in text for keyword in ['due for service', 'maintenance reminder', 'maintenance due']):
+    if _contains_any_keyword(text, ['due for service', 'maintenance reminder', 'maintenance due']):
         intents.append('maintenance')
-    if any(keyword in text for keyword in ["today's workshop summary", 'daily workshop summary', 'workshop summary today']):
+    if _contains_any_keyword(text, ["today's workshop summary", 'daily workshop summary', 'workshop summary today']):
         intents.append('daily_summary')
-    if any(keyword in text for keyword in ['estimate', 'quotation', 'quote']):
+    if _contains_any_keyword(text, ['estimate', 'quotation', 'quote']):
         intents.append('estimates')
-    if any(keyword in text for keyword in ['customer', 'owner', "'s ", "'s car", "'s vehicle"]):
+    if _contains_any_keyword(text, ['customer', 'owner']):
         intents.append('customers')
-    if any(keyword in text for keyword in ['mechanic', 'technician', 'assigned']):
+    if _contains_any_keyword(text, ['mechanic', 'technician', 'assigned']):
         intents.append('mechanics')
-    if any(keyword in text for keyword in ['invoice', 'bill', 'payment', 'paid', 'amount', 'total']):
+    if _contains_any_keyword(text, ['invoice', 'bill', 'payment', 'paid', 'amount', 'total']):
         intents.append('billing')
-    if any(keyword in text for keyword in ['service', 'services', 'maintenance']):
+    if _contains_any_keyword(text, ['service', 'services', 'maintenance']):
         intents.append('services')
-    if any(keyword in text for keyword in ['revenue', 'profit', 'trend', 'analytics', 'dashboard', 'performance', 'growth', 'productivity', 'stat', 'statistics', 'busiest', 'popular']):
+    if _contains_any_keyword(text, ['revenue', 'profit', 'trend', 'analytics', 'dashboard', 'performance', 'growth', 'productivity', 'stat', 'statistics', 'busiest', 'popular']):
         intents.append('analytics')
-    if any(keyword in text for keyword in ['news', 'headline', 'recall', 'bulletin', 'tsb', 'technical service bulletin', 'ev', 'electric vehicle', 'maintenance tip']):
+    if _contains_any_keyword(text, ['news', 'headline', 'recall', 'bulletin', 'tsb', 'technical service bulletin', 'ev', 'electric vehicle', 'maintenance tip']):
         intents.append('news')
 
     if not intents:
