@@ -467,7 +467,7 @@ def _calendar_month_revenue_summary() -> str:
     else:
         comparison = 'no previous-month paid revenue is available for comparison'
 
-    return '\\n'.join([
+    return '\n'.join([
         f'Current calendar month ({current_start:%B %Y}) paid revenue: {current_total}',
         f'Paid invoices this month: {current_count}',
         f'Previous calendar month ({previous_start:%B %Y}) paid revenue: {previous_total}',
