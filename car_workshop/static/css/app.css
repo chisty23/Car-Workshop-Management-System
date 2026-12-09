@@ -1023,3 +1023,118 @@ input[type="datetime-local"], input[type="tel"], select {
 [data-theme="dark"] .role-entry > i:first-child,
 [data-theme="dark"] .workflow-step > span { color: #2dd4bf; }
 [data-theme="dark"] .stat-pill { background: rgba(45,212,191,.12); color: #99f6e4; border-color: rgba(45,212,191,.25); }
+
+
+/* ==========================================================================
+   Unified charcoal + teal UI system
+   Final layer: normalizes legacy page-level colors without changing layout.
+   ========================================================================== */
+:root,
+[data-theme="light"] {
+    color-scheme: light;
+    --app-bg: #f4f6f7;
+    --app-bg-gradient: #f4f6f7;
+    --app-surface: #ffffff;
+    --app-surface-solid: #ffffff;
+    --app-surface-hover: #f1f5f5;
+    --app-card-bg: #ffffff;
+    --app-border: #dfe6e7;
+    --app-border-hover: #c5d2d3;
+    --app-accent: #0f766e;
+    --app-accent-rgb: 15, 118, 110;
+    --app-accent-glow: rgba(15, 118, 110, .13);
+    --app-primary: #0f766e;
+    --app-primary-hover: #115e59;
+    --app-text: #202b36;
+    --app-text-muted: #687780;
+    --app-shadow: 0 1px 3px rgba(32, 43, 54, .06);
+    --app-shadow-hover: 0 6px 18px rgba(32, 43, 54, .09);
+}
+[data-theme="dark"] {
+    color-scheme: dark;
+    --app-bg: #17212b;
+    --app-bg-gradient: #17212b;
+    --app-surface: #202b36;
+    --app-surface-solid: #202b36;
+    --app-surface-hover: #293743;
+    --app-card-bg: #202b36;
+    --app-border: #354450;
+    --app-border-hover: #52636e;
+    --app-accent: #2dd4bf;
+    --app-accent-rgb: 45, 212, 191;
+    --app-accent-glow: rgba(45, 212, 191, .16);
+    --app-primary: #0f766e;
+    --app-primary-hover: #0d9488;
+    --app-text: #edf3f4;
+    --app-text-muted: #a8b6bd;
+    --app-shadow: 0 1px 3px rgba(0, 0, 0, .18);
+    --app-shadow-hover: 0 8px 22px rgba(0, 0, 0, .24);
+}
+html, body, body.app-body { background: var(--app-bg) !important; color: var(--app-text); }
+.app-topbar, [data-theme="light"] .app-topbar { background: #202b36 !important; border-color: #344653 !important; }
+.app-topbar .brand-name { color: #fff !important; }
+.brand-mark { background: #0f766e !important; color: #fff !important; }
+.sidebar-shell { background: var(--app-surface-solid) !important; border-color: var(--app-border) !important; }
+.sidebar-link { color: var(--app-text-muted) !important; }
+.sidebar-link i { color: var(--app-accent) !important; }
+.sidebar-link:hover { color: var(--app-text) !important; background: var(--app-surface-hover) !important; }
+.sidebar-link.active,
+[data-theme="light"] .sidebar-link.active { color: #115e59 !important; background: #e7f3f1 !important; border-left-color: #0f766e !important; }
+[data-theme="dark"] .sidebar-link.active { color: #ccfbf1 !important; background: rgba(45,212,191,.13) !important; border-left-color: #2dd4bf !important; }
+.app-card, .surface, .trend-card, .news-card, .workflow-step, .landing-facts, .landing-detail {
+    background: var(--app-card-bg) !important; color: var(--app-text) !important;
+    border-color: var(--app-border) !important; box-shadow: var(--app-shadow);
+}
+.app-card:hover, .surface:hover, .trend-card:hover, .news-card:hover { border-color: var(--app-border-hover) !important; }
+.hero-panel { background: var(--app-card-bg) !important; border-color: var(--app-border) !important; box-shadow: var(--app-shadow) !important; }
+h1, h2, h3, h4, h5, h6, .hero-title, .brand-name { color: var(--app-text); }
+.landing-wrap .hero-title { color: var(--app-text) !important; }
+.landing-wrap .lead, .landing-wrap .text-secondary, .text-secondary, .text-muted { color: var(--app-text-muted) !important; }
+.landing-intro { border-color: var(--app-border) !important; }
+.landing-facts, .landing-detail, .workflow-step, .role-entry { background: var(--app-card-bg) !important; color: var(--app-text) !important; border-color: var(--app-border) !important; }
+.landing-facts strong, .workflow-step h3 { color: var(--app-text) !important; }
+.role-entry { color: var(--app-text) !important; }
+.role-entry > i:first-child, .workflow-step > span { color: var(--app-accent) !important; }
+.role-entry:hover { background: var(--app-surface-hover) !important; border-color: var(--app-border-hover) !important; }
+.tech-label { background: var(--app-surface-hover) !important; color: var(--app-text-muted) !important; border-color: var(--app-border) !important; }
+.landing-page a { color: var(--app-accent) !important; }
+.landing-page a:hover { color: var(--app-primary-hover) !important; }
+.stat-pill, .badge-soft { background: rgba(var(--app-accent-rgb), .10) !important; color: var(--app-accent) !important; border-color: rgba(var(--app-accent-rgb), .22) !important; }
+.btn-primary { background: var(--app-primary) !important; border-color: var(--app-primary) !important; color: #fff !important; box-shadow: none !important; }
+.btn-primary:hover, .btn-primary:focus { background: var(--app-primary-hover) !important; border-color: var(--app-primary-hover) !important; }
+.btn-outline-primary { color: var(--app-accent) !important; border-color: var(--app-accent) !important; }
+.btn-outline-primary:hover { background: var(--app-accent) !important; color: #fff !important; }
+.btn-outline-light { background: var(--app-card-bg) !important; color: var(--app-text) !important; border-color: var(--app-border) !important; }
+.btn-outline-light:hover { background: var(--app-surface-hover) !important; color: var(--app-text) !important; border-color: var(--app-border-hover) !important; }
+.form-control, .form-select, textarea, input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], input[type="datetime-local"], input[type="tel"], select {
+    background-color: var(--app-card-bg) !important; color: var(--app-text) !important; border-color: var(--app-border-hover) !important;
+}
+[data-theme="dark"] .form-control, [data-theme="dark"] .form-select, [data-theme="dark"] textarea, [data-theme="dark"] input, [data-theme="dark"] select { background-color: #202b36 !important; color: #edf3f4 !important; }
+.form-control:focus, .form-select:focus, textarea:focus, input:focus, select:focus {
+    border-color: var(--app-accent) !important; box-shadow: 0 0 0 3px rgba(var(--app-accent-rgb), .14) !important;
+}
+.form-label, form p > label { color: var(--app-text) !important; }
+.form-text, .sidebar-muted { color: var(--app-text-muted) !important; }
+.form-check-input:checked { background-color: var(--app-accent) !important; border-color: var(--app-accent) !important; }
+.table { --bs-table-bg: transparent; --bs-table-color: var(--app-text); --bs-table-border-color: var(--app-border); --bs-table-hover-bg: var(--app-surface-hover); --bs-table-hover-color: var(--app-text); }
+.table th { background: var(--app-surface-hover) !important; color: var(--app-text-muted) !important; border-color: var(--app-border) !important; }
+.table td { color: var(--app-text); border-color: var(--app-border) !important; }
+.dropdown-menu, .modal-content, .offcanvas, .list-group-item, .toast {
+    background: var(--app-card-bg) !important; color: var(--app-text) !important; border-color: var(--app-border) !important;
+}
+.dropdown-item { color: var(--app-text) !important; }
+.dropdown-item:hover, .dropdown-item:focus { background: var(--app-surface-hover) !important; color: var(--app-text) !important; }
+.modal-header, .modal-footer { border-color: var(--app-border) !important; }
+.nav-tabs { border-color: var(--app-border) !important; }
+.nav-tabs .nav-link { color: var(--app-text-muted) !important; }
+.nav-tabs .nav-link.active { color: var(--app-accent) !important; background: var(--app-card-bg) !important; border-color: var(--app-border) var(--app-border) var(--app-card-bg) !important; }
+.page-link { color: var(--app-accent) !important; background: var(--app-card-bg) !important; border-color: var(--app-border) !important; }
+.page-item.active .page-link { color: #fff !important; background: var(--app-accent) !important; border-color: var(--app-accent) !important; }
+.progress-bar { background: var(--app-accent) !important; }
+a { color: var(--app-accent); }
+a:hover { color: var(--app-primary-hover); }
+[data-theme="dark"] .landing-wrap .hero-title,
+[data-theme="dark"] .landing-facts strong,
+[data-theme="dark"] .workflow-step h3 { color: var(--app-text) !important; }
+[data-theme="dark"] .tech-label { background: #293743 !important; color: #c4d0d5 !important; border-color: #354450 !important; }
+[data-theme="dark"] .stat-pill, [data-theme="dark"] .badge-soft { background: rgba(45,212,191,.12) !important; color: #99f6e4 !important; border-color: rgba(45,212,191,.24) !important; }
