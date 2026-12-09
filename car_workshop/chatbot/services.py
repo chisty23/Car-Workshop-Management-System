@@ -11,7 +11,7 @@ from django.db import transaction
 
 from .models import ChatHistory
 from .prompts import SYSTEM_PROMPT
-from .retrieval import build_retrieval_context, detect_intents
+from .retrieval import RetrievalResult, build_retrieval_context, detect_intents
 
 
 logger = logging.getLogger(__name__)
@@ -51,17 +51,19 @@ def _conversation_aware_retrieval_query(
 ) -> str:
     """Restore the last clear topic when the user sends an elliptical follow-up."""
     current_intents = detect_intents(question)
-    words = question.lower().split()
     follow_up_markers = (
-        'it', 'that', 'this', 'they', 'them', 'those', 'these',
-        'which one', 'what about', 'and the', 'why', 'how about',
+        r'\b(?:it|that|this|they|them|those|these)\b',
+        r'\bwhich one\b',
+        r'\bwhat about\b',
+        r'\band the\b',
+        r'\bwhy\b',
+        r'\bhow about\b',
+        r'\bhow so\b',
+        r'\bwhat do you mean\b',
     )
     is_follow_up = (
         current_intents == ['general']
-        and (
-            len(words) <= 8
-            or any(marker in question.lower() for marker in follow_up_markers)
-        )
+        and any(re.search(marker, question.lower()) for marker in follow_up_markers)
     )
     if not is_follow_up:
         return question
@@ -254,6 +256,9 @@ def _smart_conversational_fallback(question: str, context_text: str, role: str) 
             "What would you like to know?"
         )
 
+    if detect_intents(question) == ['general']:
+        return "Oh, nice! Tell me more."
+
     cleaned = re.sub(r'Historical knowledge index matches:\s*', '', context_text or '').strip()
     if cleaned and not cleaned.startswith('No matching'):
         return f"I found this information in the workshop records:\n\n{cleaned[:5000]}"
@@ -267,7 +272,11 @@ def answer_question(question: str, user) -> tuple[str, ChatHistory]:
     role = getattr(user, 'role', 'receptionist') or 'receptionist'
     conversation_history = _recent_conversation(user)
     retrieval_query = _conversation_aware_retrieval_query(question, conversation_history)
-    retrieval = build_retrieval_context(retrieval_query, role)
+    # General conversation must not trigger semantic search over private workshop records.
+    if detect_intents(retrieval_query) == ['general']:
+        retrieval = RetrievalResult(intent='general', context_text='', source_count=0)
+    else:
+        retrieval = build_retrieval_context(retrieval_query, role)
     logger.info(
         'Chatbot retrieval completed: role=%s intent=%s sources=%s follow_up=%s',
         role,
