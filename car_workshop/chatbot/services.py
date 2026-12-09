@@ -232,6 +232,7 @@ def _call_openrouter(
         'model': os.getenv('OPENROUTER_MODEL', getattr(settings, 'OPENROUTER_MODEL', 'openai/gpt-4o-mini')),
         'messages': _build_messages(question, context_text, conversation_history, role),
         'temperature': 0.7,
+        'max_tokens': int(os.getenv('OPENROUTER_MAX_TOKENS', '1200')),
     }
     headers = {
         'HTTP-Referer': os.getenv('OPENROUTER_APP_URL', 'https://car-workshop-system.onrender.com'),
