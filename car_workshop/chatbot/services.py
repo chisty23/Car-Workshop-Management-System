@@ -96,7 +96,7 @@ def _build_messages(
     if conversation_history:
         messages.extend(conversation_history[-16:])
 
-    safe_context = (context_text or 'No matching workshop records were found.')[:12000]
+    safe_context = (context_text or 'No workshop data was requested for this message. Treat it as ordinary conversation and answer naturally.')[:12000]
     messages.append({
         'role': 'user',
         'content': (
@@ -290,6 +290,10 @@ def answer_question(question: str, user) -> tuple[str, ChatHistory]:
     openrouter_key = os.getenv('OPENROUTER_API_KEY') or getattr(settings, 'OPENROUTER_API_KEY', '')
     openai_key = os.getenv('OPENAI_API_KEY')
     gemini_key = os.getenv('GEMINI_API_KEY')
+    logger.info(
+        'Chatbot provider keys configured: groq=%s openrouter=%s openai=%s gemini=%s',
+        bool(groq_key), bool(openrouter_key), bool(openai_key), bool(gemini_key),
+    )
 
     # Groq is the primary provider when its key is present.
     if groq_key:
