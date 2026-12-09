@@ -1,94 +1,113 @@
 # Car Workshop Management System
 
-A comprehensive, full-featured Car Workshop Management System built with Django, SQLite/PostgreSQL, Bootstrap 5, and AI-powered operational tools.
+A deployed, full-stack workshop operations platform built with Django. It connects customer and vehicle intake, repair job cards, technician workflows, inventory, estimates, invoices, service reminders, reports, and an AI-assisted workshop query experience.
 
-## Key Features
+**Live application:** https://car-workshop-system-rkhx.onrender.com/  
+**Source code:** https://github.com/chisty23/Car-Workshop-Management-System
 
-- **Role-Based Access Control**: Tailored dashboards and consoles for Admin, Manager, Receptionist, Mechanic, and Customer.
-- **Customer Portal & Virtual Garage**:
-  - Vehicle management with AI Health Scorecards.
-  - Dedicated **Service Appointments Booking**.
-  - Interactive **Cost Quotation & Estimates Request**.
-  - **Repair Work Order & Diagnostic Intake** tracking.
-  - Real-time 5-stage repair progress tracking with AI Plain-English status translation.
-- **Workshop Management**:
-  - Technician bay allocation and Kanban workflow.
-  - 13-point digital vehicle inspection sheets.
-  - Inventory tracking with low-stock alerts & stock movement history.
-  - Itemized Quotations, Estimates, Invoices & Receipt generation with PDF printing.
-  - Automated service reminders and business analytics.
+## Try the live demo
 
-## Getting Started
+You can explore the deployed app without creating an account:
 
-### 1. Prerequisites
+1. Open the [live application](https://car-workshop-system-rkhx.onrender.com/).
+2. Choose **Manager**, **Admin**, **Receptionist**, **Mechanic**, or **Customer** under “Choose a role to explore”.
+3. Use the role-specific dashboard and navigation to inspect the workflows.
+4. Use **Exit demo** to return to the landing page.
+
+Demo sessions run in a sandbox. Database changes are rolled back, and external Firestore/chatbot synchronization is disabled during the demo. Do not enter personal or sensitive information.
+
+## What the application does
+
+### Workshop operations
+- Role-based access for Admin, Manager, Receptionist, Mechanic, and Customer.
+- Customer and vehicle records, appointment booking, and service intake.
+- Repair job cards, technician assignment, and a Kanban workflow.
+- Digital vehicle inspections and repair progress tracking.
+- Parts inventory with low-stock alerts and stock movement history.
+- Itemized estimates, invoices, payment tracking, and PDF documents.
+- Service reminders and operational reports.
+
+### Customer portal
+- Manage vehicles in a virtual garage.
+- Request appointments and repair estimates.
+- Follow repair progress.
+- Review estimates, invoices, and receipts.
+
+### AI assistant
+- Retrieval-augmented question answering for workshop information.
+- Designed to let staff query operational context using natural language.
+
+## Technology
+
+- **Backend:** Python, Django, Django REST Framework
+- **Database:** PostgreSQL in deployment; SQLite can be used for local development
+- **Frontend:** Django templates, Bootstrap 5, JavaScript
+- **Integration:** Firebase Admin / Firestore synchronization when credentials are configured
+- **AI:** Retrieval-augmented assistant integration
+
+## Architecture at a glance
+
+The Django project is split into domain apps so each part of the workshop has a clear responsibility:
+
+| App | Responsibility |
+| --- | --- |
+| `accounts` | Authentication, role-based access, dashboards, demo mode |
+| `customers` / `vehicles` | Customer and vehicle records |
+| `appointments` | Service appointment scheduling |
+| `jobcards` | Repair work orders, inspections, and Kanban workflow |
+| `inventory` | Parts catalog and stock management |
+| `billing` | Estimates, invoices, and payment records |
+| `reports` | Operational reporting and service reminders |
+| `chatbot` | AI assistant |
+
+The demo sandbox is implemented in `car_workshop/demo.py`, `car_workshop/demo_middleware.py`, and the `demo_login` view in `car_workshop/accounts/views.py`.
+
+## Run locally
+
+### Requirements
 - Python 3.10+
 - pip
 
-### 2. Installation
+### Setup
+
 ```bash
-# Clone the repository
-git clone https://github.com/chisty23/Car-workshop-management-system.git
-cd Car-workshop-management-system
+git clone https://github.com/chisty23/Car-Workshop-Management-System.git
+cd Car-Workshop-Management-System
 
-# Create and activate virtual environment
-python -m venv env
-# On Windows:
-env\Scripts\activate
-# On Linux/macOS:
-source env/bin/activate
+python -m venv .venv
 
-# Install dependencies
+# Windows
+.venv\\Scripts\\activate
+
+# macOS / Linux
+source .venv/bin/activate
+
 pip install -r requirements.txt
 ```
 
-### 3. Run Migrations & Start Server
+Create a local environment file using `car_workshop/.env.example` as a guide. Keep secrets and service credentials out of Git.
+
 ```bash
 cd car_workshop
 python manage.py migrate
 python manage.py runserver
 ```
 
-Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser.
+Open http://127.0.0.1:8000/.
 
-## Demo Mode (sandbox)
+For local development, the project can use SQLite. To use PostgreSQL, configure `DATABASE_URL` or the PostgreSQL environment variables described in the settings.
 
-The home page includes one-click **Demo** buttons (Manager, Admin,
-Receptionist, Mechanic, Customer). Anyone can sign in instantly and explore
-the whole app with real data.
+## Deployment
 
-- Every feature works normally.
-- All existing records are visible.
-- Nothing is saved: each demo request runs inside a database transaction that is
-  always rolled back, and Firestore/chatbot sync is disabled during the demo.
-- A yellow **Demo mode** banner shows the active role and an **Exit demo** button.
+The repository includes a Render blueprint in `render.yaml`, a build script, and a Gunicorn start command. The deployed service uses environment variables for its database connection and secret key.
 
-Implementation: `car_workshop/demo.py`, `car_workshop/demo_middleware.py`, and
-the `demo_login` view in `accounts/views.py`.
+For Supabase-hosted PostgreSQL on Render, use the Supabase Session Pooler connection string (IPv4) as `DATABASE_URL`. Keep the connection string in Render's environment settings; never commit it.
 
-## Database & Deployment
+Firestore synchronization is optional and requires Firebase credentials. See `car_workshop/.env.example` and the project settings before enabling it.
 
-The Django app needs a relational database (PostgreSQL/SQLite); it cannot run on
-Firebase Hosting or use Firestore as its ORM backend. The recommended free setup
-is a free managed PostgreSQL (Neon or Supabase) for the primary database, with
-Firestore kept as a read mirror for the AI assistant.
+## Project links
 
-**Important (Supabase on Render):** Supabase's *direct* connection string
-(`db.<ref>.supabase.co`) resolves to IPv6 only, and Render has no outbound IPv6.
-Use Supabase's **Session pooler** (IPv4) instead:
-
-```
-postgresql://postgres.<PROJECT_REF>:<PASSWORD>@aws-0-<REGION>.pooler.supabase.com:5432/postgres
-```
-
-Set this as the `DATABASE_URL` env var (in Render's dashboard as a secret, or in
-your local `.env`). The `render.yaml` blueprint references `DATABASE_URL` with
-`sync: false`, so its value stays out of git.
-
-- **Firestore mirror:** `python manage.py sync_to_firebase` pushes all records to
-  the Firestore collections (`customers`, `vehicles`, `jobcards`, `invoices`,
-  `estimates`, `appointments`, `inventory`, `services`). Auto-sync is enabled
-  automatically when `FIREBASE_CREDENTIALS_JSON` (or a `firebase_key.json`) is
-  present and `FIREBASE_AUTO_SYNC=True`.
-- **Firebase project config:** `firebase.json`, `.firebaserc`, `firestore.rules`,
-  and `firestore.indexes.json` are committed; deploy rules/indexes with
-  `firebase deploy --only firestore`.
+- [Live application](https://car-workshop-system-rkhx.onrender.com/)
+- [GitHub repository](https://github.com/chisty23/Car-Workshop-Management-System)
+- [Architecture notes](car_workshop/architecture.md)
+- [Project report](PROJECT_REPORT.md)
