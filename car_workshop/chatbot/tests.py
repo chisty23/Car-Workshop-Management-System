@@ -54,6 +54,29 @@ class ChatbotRetrievalTests(TestCase):
         self.assertNotIn('unrelated customer record', answer)
         self.assertEqual(answer, 'Oh, nice! Tell me more.')
 
+    def test_general_chat_history_excludes_workshop_records(self):
+        from chatbot.services import _general_conversation_history
+
+        history = [
+            {'role': 'user', 'content': 'Show me low stock parts'},
+            {'role': 'assistant', 'content': 'Brake pads: 4 in stock.'},
+            {'role': 'user', 'content': 'Have you ever been to BD?'},
+            {'role': 'assistant', 'content': 'I have not travelled, but I know about Bangladesh.'},
+        ]
+        safe_history = _general_conversation_history(history)
+        self.assertEqual(len(safe_history), 2)
+        self.assertEqual(safe_history[0]['content'], 'Have you ever been to BD?')
+        self.assertNotIn('Brake pads: 4 in stock.', str(safe_history))
+
+    def test_general_chat_keeps_previous_general_conversation(self):
+        from chatbot.services import _general_conversation_history
+
+        history = [
+            {'role': 'user', 'content': 'I have a cow'},
+            {'role': 'assistant', 'content': 'What is its name?'},
+        ]
+        self.assertEqual(_general_conversation_history(history), history)
+
     def test_mechanic_cannot_get_billing_context(self):
         result = build_retrieval_context('Show invoice total for customer', role='mechanic')
         self.assertIn('restricted', result.context_text.lower())
