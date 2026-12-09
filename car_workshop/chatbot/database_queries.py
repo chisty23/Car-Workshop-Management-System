@@ -173,7 +173,11 @@ def execute_read_query(plan: dict[str, Any], role: str, user=None) -> str:
         function = item.get('function')
         field = item.get('field', 'id')
         output = item.get('alias', function)
-        aggregate_fields = spec['aggregate_fields']\n        if role == 'mechanic':\n            aggregate_fields = aggregate_fields - {'estimated_cost', 'unit_cost', 'standard_price'}\n        if function not in AGGREGATES or field not in aggregate_fields:
+        aggregate_fields = spec['aggregate_fields']
+        if role not in {'admin', 'manager'}:
+            aggregate_fields = {'id'}
+            if role == 'mechanic' and alias == 'jobcards':
+                aggregate_fields.add('labor_hours')\n        if function not in AGGREGATES or field not in aggregate_fields:
             return 'The requested calculation is outside the permitted database fields.'
         if not isinstance(output, str) or not re.fullmatch(r'[a-z][a-z0-9_]{0,24}', output):
             return 'A database calculation name was invalid.'
