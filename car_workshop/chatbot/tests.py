@@ -167,6 +167,19 @@ class ChatbotRetrievalTests(TestCase):
         self.assertNotIn('Private diagnosis', result.context_text)
         self.assertNotIn('Internal notes', result.context_text)
 
+
+    def test_receptionist_cannot_search_indexed_jobcard_internal_fields(self):
+        KnowledgeDocument.objects.create(
+            source_app='jobcards', source_model='JobCard', source_object_id='77',
+            title='Indexed job card', content='SECRET-INTERNAL-DIAGNOSIS ESTIMATED-COST-999',
+            metadata={'kind': 'jobcard'}, embedding=[], content_hash='f' * 64,
+        )
+
+        result = build_retrieval_context('Summarize job card diagnosis', role='receptionist')
+
+        self.assertNotIn('SECRET-INTERNAL-DIAGNOSIS', result.context_text)
+        self.assertNotIn('ESTIMATED-COST-999', result.context_text)
+
     def test_receptionist_cannot_retrieve_estimate_breakdowns(self):
         result = build_retrieval_context('Show estimate details', role='receptionist')
         self.assertIn('Estimate and pricing breakdowns are restricted', result.context_text)
