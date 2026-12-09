@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // ═══ 2. THEME ENGINE (DARK / LIGHT) & CHART RE-RENDER ═══
     const themeToggleBtns = document.querySelectorAll('.js-theme-toggle');
-    const savedTheme = localStorage.getItem('cw_theme') || 'dark';
+    const savedTheme = localStorage.getItem('cw_theme') || 'light';
 
     document.documentElement.setAttribute('data-theme', savedTheme);
     updateThemeIcon(savedTheme);
