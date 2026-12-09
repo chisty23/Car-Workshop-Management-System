@@ -60,6 +60,15 @@ class ChatbotRetrievalTests(TestCase):
         result = build_retrieval_context('Show me the active repairs.')
         self.assertTrue(result.context_text)
 
+    def test_revenue_and_sales_questions_trigger_analytics(self):
+        for question in ('What is this month revenue?', 'Tell me about this months sales', 'Show monthly sales'):
+            self.assertIn('analytics', detect_intents(question))
+
+    def test_manager_revenue_question_gets_calendar_month_context(self):
+        result = build_retrieval_context('What is the revenue this month?', role='manager')
+        self.assertIn('Current calendar month', result.context_text)
+        self.assertIn('Paid invoices this month: 0', result.context_text)
+
     def test_detect_intents_for_estimate_and_summary(self):
         intents = detect_intents('Summarize JC-20260101-ABC123 and explain this estimate')
         self.assertIn('jobcard_summary', intents)
