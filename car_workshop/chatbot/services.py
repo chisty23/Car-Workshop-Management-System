@@ -79,6 +79,27 @@ def _conversation_aware_retrieval_query(
     return question
 
 
+
+def _general_conversation_history(
+    conversation_history: list[dict[str, str]],
+) -> list[dict[str, str]]:
+    """Keep ordinary-chat turns, excluding workshop answers from general replies."""
+    safe_history: list[dict[str, str]] = []
+    index = 0
+    while index < len(conversation_history):
+        user_message = conversation_history[index]
+        if user_message.get('role') != 'user':
+            index += 1
+            continue
+        if detect_intents(user_message.get('content', '')) == ['general']:
+            safe_history.append(user_message)
+            if index + 1 < len(conversation_history):
+                assistant_message = conversation_history[index + 1]
+                if assistant_message.get('role') == 'assistant':
+                    safe_history.append(assistant_message)
+        index += 2
+    return safe_history[-8:]
+
 def _build_messages(
     question: str,
     context_text: str,
@@ -273,10 +294,14 @@ def answer_question(question: str, user) -> tuple[str, ChatHistory]:
     conversation_history = _recent_conversation(user)
     retrieval_query = _conversation_aware_retrieval_query(question, conversation_history)
     # General conversation must not trigger semantic search over private workshop records.
-    if detect_intents(retrieval_query) == ['general']:
+    is_general_conversation = detect_intents(retrieval_query) == ['general']
+    if is_general_conversation:
         retrieval = RetrievalResult(intent='general', context_text='', source_count=0)
+        # Do not let old workshop answers in ChatHistory leak into unrelated small talk.
+        provider_history = _general_conversation_history(conversation_history)
     else:
         retrieval = build_retrieval_context(retrieval_query, role)
+        provider_history = conversation_history
     logger.info(
         'Chatbot retrieval completed: role=%s intent=%s sources=%s follow_up=%s',
         role,
@@ -311,7 +336,7 @@ def answer_question(question: str, user) -> tuple[str, ChatHistory]:
             answer = provider(
                 question,
                 retrieval.context_text,
-                conversation_history,
+                provider_history,
                 role,
             )
             if answer:
