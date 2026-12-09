@@ -3,6 +3,8 @@ from django.test import TestCase
 
 from chatbot.retrieval import build_retrieval_context, detect_intents
 from chatbot.services import _conversation_aware_retrieval_query, _smart_conversational_fallback
+from chatbot.knowledge import search_knowledge
+from chatbot.models import KnowledgeDocument
 
 
 User = get_user_model()
@@ -23,6 +25,32 @@ class ChatbotRetrievalTests(TestCase):
     def test_detect_intents_for_inventory_question(self):
         intents = detect_intents('How many brake pads are available?')
         self.assertIn('inventory', intents)
+
+    def test_knowledge_search_ranks_matching_workshop_document(self):
+        matching = KnowledgeDocument.objects.create(
+            source_app='inventory', source_model='Part', source_object_id='1',
+            title='Cabin Air Filter',
+            content='Filters dust and pollen from air entering the passenger cabin.',
+            metadata={'kind': 'part'}, embedding=[], content_hash='a' * 64,
+        )
+        KnowledgeDocument.objects.create(
+            source_app='inventory', source_model='Part', source_object_id='2',
+            title='Brake Pad',
+            content='Ceramic brake pad for vehicle braking systems.',
+            metadata={'kind': 'part'}, embedding=[], content_hash='b' * 64,
+        )
+        results = search_knowledge('Which part filters air inside the passenger cabin?', allowed_kinds={'part'})
+        self.assertTrue(results)
+        self.assertEqual(results[0].id, matching.id)
+
+    def test_knowledge_search_respects_role_document_scope(self):
+        KnowledgeDocument.objects.create(
+            source_app='billing', source_model='Invoice', source_object_id='1',
+            title='Invoice 100', content='Customer payment total',
+            metadata={'kind': 'invoice'}, embedding=[], content_hash='c' * 64,
+        )
+        results = search_knowledge('customer payment invoice total', allowed_kinds={'jobcard', 'vehicle'})
+        self.assertEqual(results, [])
 
     def test_build_retrieval_context_returns_text(self):
         result = build_retrieval_context('Show me the active repairs.')
