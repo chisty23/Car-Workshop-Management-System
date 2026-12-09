@@ -175,6 +175,32 @@ class ChatbotRetrievalTests(TestCase):
         result = build_retrieval_context('Show customer list', role='mechanic', user=self.mechanic)
         self.assertIn('Customer directory access is restricted', result.context_text)
 
+
+    def test_mechanic_cannot_search_unassigned_indexed_workshop_records(self):
+        KnowledgeDocument.objects.create(
+            source_app='jobcards', source_model='JobCard', source_object_id='55',
+            title='Hidden repair record', content='SECRET-UNASSIGNED-REPAIR',
+            metadata={'kind': 'jobcard'}, embedding=[], content_hash='d' * 64,
+        )
+        KnowledgeDocument.objects.create(
+            source_app='vehicles', source_model='Vehicle', source_object_id='55',
+            title='Hidden vehicle', content='SECRET-UNASSIGNED-VEHICLE',
+            metadata={'kind': 'vehicle'}, embedding=[], content_hash='e' * 64,
+        )
+
+        result = build_retrieval_context(
+            'Show repair history',
+            role='mechanic',
+            user=self.mechanic,
+        )
+
+        self.assertNotIn('SECRET-UNASSIGNED-REPAIR', result.context_text)
+        self.assertNotIn('SECRET-UNASSIGNED-VEHICLE', result.context_text)
+
+    def test_receptionist_cannot_retrieve_inventory_records(self):
+        result = build_retrieval_context('Show low stock parts', role='receptionist')
+        self.assertIn('Inventory records are restricted', result.context_text)
+
     def test_mechanic_cannot_get_billing_context(self):
         result = build_retrieval_context('Show invoice total for customer', role='mechanic')
         self.assertIn('restricted', result.context_text.lower())
