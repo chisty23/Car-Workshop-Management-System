@@ -439,46 +439,125 @@ def rebuild_knowledge_base() -> dict[str, int]:
     return counts
 
 
-def _cosine_similarity(left: Iterable[float], right: Iterable[float]) -> float:
-    left_values = list(left)
-    right_values = list(right)
-    if not left_values or not right_values:
-        return 0.0
+_STOP_WORDS = {
+    'a', 'an', 'and', 'are', 'as', 'at', 'be', 'been', 'by', 'can', 'could',
+    'do', 'does', 'for', 'from', 'how', 'i', 'in', 'is', 'it', 'me', 'my',
+    'of', 'on', 'or', 'our', 'please', 'should', 'tell', 'that', 'the',
+    'their', 'them', 'there', 'this', 'to', 'was', 'we', 'what', 'when',
+    'where', 'which', 'who', 'why', 'with', 'would', 'you', 'your',
+}
 
-    size = min(len(left_values), len(right_values))
-    left_values = left_values[:size]
-    right_values = right_values[:size]
-    dot = sum(l * r for l, r in zip(left_values, right_values))
-    left_norm = math.sqrt(sum(value * value for value in left_values))
-    right_norm = math.sqrt(sum(value * value for value in right_values))
-    if not left_norm or not right_norm:
-        return 0.0
-    return dot / (left_norm * right_norm)
+_SYNONYMS = {
+    'brakes': 'brake', 'pads': 'pad', 'tyres': 'tire', 'tyre': 'tire',
+    'tires': 'tire', 'automobile': 'vehicle', 'automobiles': 'vehicle',
+    'cars': 'car', 'vehicles': 'vehicle', 'motors': 'engine',
+    'mechanics': 'mechanic', 'technicians': 'technician',
+    'repairs': 'repair', 'servicing': 'service', 'services': 'service',
+    'batteries': 'battery', 'filters': 'filter',
+}
 
 
-def search_knowledge(question: str, limit: int = 8) -> list[KnowledgeDocument]:
-    query_embedding = generate_embedding(question)
-    scored: list[tuple[float, KnowledgeDocument]] = []
+def _search_tokens(text: str) -> list[str]:
+    tokens = _tokenize(text)
+    normalized = []
+    for token in tokens:
+        if token in _STOP_WORDS:
+            continue
+        token = _SYNONYMS.get(token, token)
+        if len(token) > 4 and token.endswith('ies'):
+            token = token[:-3] + 'y'
+        elif len(token) > 4 and token.endswith('s') and not token.endswith('ss'):
+            token = token[:-1]
+        normalized.append(token)
+    return normalized
 
-    for document in KnowledgeDocument.objects.all():
-        embedding = document.embedding if isinstance(document.embedding, list) else []
-        score = _cosine_similarity(query_embedding, embedding)
+
+def search_knowledge(
+    question: str,
+    limit: int = 8,
+    allowed_kinds: set[str] | None = None,
+) -> list[KnowledgeDocument]:
+    """Rank indexed workshop documents with lexical BM25 instead of weak hash vectors.
+
+    Groq supplies chat completions, not general-purpose embeddings. The old local
+    64-dimension hash vectors caused collisions and returned loosely related records.
+    """
+    query_terms = _search_tokens(question)
+    if not query_terms:
+        return []
+
+    queryset = KnowledgeDocument.objects.all()
+    if allowed_kinds is not None:
+        queryset = queryset.filter(metadata__kind__in=list(allowed_kinds))
+
+    documents = list(queryset.only('id', 'title', 'content', 'metadata'))
+    if not documents:
+        return []
+
+    tokenized = []
+    document_frequency: dict[str, int] = {}
+    total_length = 0
+    for document in documents:
+        title_terms = _search_tokens(document.title)
+        content_terms = _search_tokens(document.content)
+        terms = title_terms + content_terms
+        tokenized.append((document, title_terms, terms))
+        total_length += len(terms)
+        for term in set(terms):
+            document_frequency[term] = document_frequency.get(term, 0) + 1
+
+    average_length = total_length / max(len(documents), 1)
+    query_frequency: dict[str, int] = {}
+    for term in query_terms:
+        query_frequency[term] = query_frequency.get(term, 0) + 1
+
+    scored = []
+    for document, title_terms, terms in tokenized:
+        frequencies: dict[str, int] = {}
+        for term in terms:
+            frequencies[term] = frequencies.get(term, 0) + 1
+        title_set = set(title_terms)
+        score = 0.0
+        matched = 0
+        doc_length = len(terms)
+        for term, qf in query_frequency.items():
+            tf = frequencies.get(term, 0)
+            if not tf:
+                continue
+            matched += 1
+            idf = math.log(1 + (len(documents) - document_frequency.get(term, 0) + 0.5) /
+                           (document_frequency.get(term, 0) + 0.5))
+            denominator = tf + 1.2 * (1 - 0.75 + 0.75 * doc_length / max(average_length, 1))
+            score += idf * (tf * 2.2 / denominator) * (1 + math.log1p(qf))
+            if term in title_set:
+                score += idf * 1.5
+
+        # Require a meaningful overlap; a single common word must not retrieve a record.
+        if matched == 0:
+            continue
+        coverage = matched / len(query_frequency)
+        score *= 0.5 + min(coverage, 1.0)
+        if coverage < 0.25 and matched < 2:
+            continue
         scored.append((score, document))
 
     scored.sort(key=lambda item: item[0], reverse=True)
-    return [document for score, document in scored[:limit] if score > 0]
+    return [document for score, document in scored[:limit] if score >= 0.35]
 
 
-def build_knowledge_context(question: str, limit: int = 6) -> str:
-    documents = search_knowledge(question, limit=limit)
+def build_knowledge_context(
+    question: str,
+    limit: int = 6,
+    allowed_kinds: set[str] | None = None,
+) -> str:
+    documents = search_knowledge(question, limit=limit, allowed_kinds=allowed_kinds)
     if not documents:
         return ''
 
-    lines = ['Historical knowledge index matches:']
+    lines = ['Relevant indexed workshop records (ranked by text relevance):']
     for document in documents:
         lines.append(f'- {document.title}: {document.content}')
-    return '\n'.join(lines)
-
+    return '\\n'.join(lines)
 
 def sync_instance(instance) -> None:
     with transaction.atomic():

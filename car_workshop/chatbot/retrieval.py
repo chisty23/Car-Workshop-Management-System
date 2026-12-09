@@ -76,10 +76,13 @@ def detect_intents(question: str) -> list[str]:
             'tyre',
             'oil',
             'battery',
+            'filter', 'filters', 'coolant', 'spark plug', 'alternator', 'radiator',
+            'clutch', 'wiper', 'headlight', 'fuel pump', 'cabin', 'air conditioning',
+            'engine component', 'spare component', 'brake fluid', 'transmission fluid',
         ]
     ):
         intents.append('inventory')
-    if _contains_any_keyword(text, ['repair', 'repair history', 'job card', 'jobcard', 'car', 'vehicle', 'waiting', 'under repair', 'service history']):
+    if _contains_any_keyword(text, ['repair', 'repair history', 'job card', 'jobcard', 'car', 'vehicle', 'waiting', 'under repair', 'service history', 'symptom', 'diagnose', 'diagnosis', 'noise', 'vibration', 'leak', 'overheat', 'wont start', 'won’t start', 'warning light', 'check engine', 'misfire', 'breakdown']):
         intents.append('repairs')
     if _contains_any_keyword(text, ['summarize jc', 'summary of jc', 'job card summary', 'jc-']):
         intents.append('jobcard_summary')
@@ -444,7 +447,15 @@ def build_retrieval_context(question: str, role: str = 'admin') -> RetrievalResu
     blocks: list[str] = []
     source_count = 0
 
-    knowledge_context = build_knowledge_context(question)
+    # Keep indexed retrieval inside the signed-in role's data scope.
+    role_document_scope = {
+        'admin': {'customer', 'vehicle', 'jobcard', 'service', 'part', 'invoice', 'estimate', 'stock_movement', 'jobcard_status_log'},
+        'manager': {'customer', 'vehicle', 'jobcard', 'service', 'part', 'invoice', 'estimate', 'stock_movement', 'jobcard_status_log'},
+        'receptionist': {'customer', 'vehicle', 'jobcard', 'service', 'part'},
+        'mechanic': {'vehicle', 'jobcard', 'service', 'part'},
+    }
+    allowed_kinds = role_document_scope.get(role, set())
+    knowledge_context = build_knowledge_context(question, allowed_kinds=allowed_kinds) if intents != ['general'] else ''
     if knowledge_context:
         blocks.append(knowledge_context)
 
