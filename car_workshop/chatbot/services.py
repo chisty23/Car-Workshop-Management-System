@@ -73,7 +73,7 @@ def _conversation_aware_retrieval_query(
             continue
         previous_question = (message.get('content') or '').strip()
         if previous_question and detect_intents(previous_question) != ['general']:
-            return f'{previous_question}\\nFollow-up question: {question}'
+            return f'{previous_question}\nFollow-up question: {question}'
     return question
 
 
