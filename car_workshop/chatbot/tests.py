@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from chatbot.retrieval import build_retrieval_context, detect_intents
+from chatbot.services import _conversation_aware_retrieval_query
 
 
 User = get_user_model()
@@ -24,6 +25,20 @@ class ChatbotRetrievalTests(TestCase):
         intents = detect_intents('Summarize JC-20260101-ABC123 and explain this estimate')
         self.assertIn('jobcard_summary', intents)
         self.assertIn('estimates', intents)
+
+    def test_follow_up_reuses_previous_database_topic(self):
+        history = [
+            {'role': 'user', 'content': 'Show me the active repair jobs'},
+            {'role': 'assistant', 'content': 'There are three active jobs.'},
+        ]
+        query = _conversation_aware_retrieval_query('Which one is most urgent?', history)
+        self.assertIn('active repair jobs', query.lower())
+        self.assertIn('most urgent', query.lower())
+
+    def test_new_topic_is_not_overridden_by_old_topic(self):
+        history = [{'role': 'user', 'content': 'Show me active repair jobs'}]
+        query = _conversation_aware_retrieval_query('How many brake pads are in stock?', history)
+        self.assertEqual(query, 'How many brake pads are in stock?')
 
     def test_mechanic_cannot_get_billing_context(self):
         result = build_retrieval_context('Show invoice total for customer', role='mechanic')

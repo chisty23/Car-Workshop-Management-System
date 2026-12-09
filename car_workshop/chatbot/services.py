@@ -11,7 +11,7 @@ from django.db import transaction
 
 from .models import ChatHistory
 from .prompts import SYSTEM_PROMPT
-from .retrieval import build_retrieval_context
+from .retrieval import build_retrieval_context, detect_intents
 
 
 logger = logging.getLogger(__name__)
@@ -43,6 +43,38 @@ def _recent_conversation(user, limit: int = 8) -> list[dict[str, str]]:
         if previous_answer:
             messages.append({'role': 'assistant', 'content': previous_answer[:3000]})
     return messages
+
+
+def _conversation_aware_retrieval_query(
+    question: str,
+    conversation_history: list[dict[str, str]],
+) -> str:
+    """Restore the last clear topic when the user sends an elliptical follow-up."""
+    current_intents = detect_intents(question)
+    words = question.lower().split()
+    follow_up_markers = (
+        'it', 'that', 'this', 'they', 'them', 'those', 'these',
+        'which one', 'what about', 'and the', 'why', 'how about',
+    )
+    is_follow_up = (
+        current_intents == ['general']
+        and (
+            len(words) <= 8
+            or any(marker in question.lower() for marker in follow_up_markers)
+        )
+    )
+    if not is_follow_up:
+        return question
+
+    # Use only the user's earlier questions to determine the database search topic.
+    # Assistant replies are deliberately excluded so generated text cannot steer retrieval.
+    for message in reversed(conversation_history):
+        if message.get('role') != 'user':
+            continue
+        previous_question = (message.get('content') or '').strip()
+        if previous_question and detect_intents(previous_question) != ['general']:
+            return f'{previous_question}\nFollow-up question: {question}'
+    return question
 
 
 def _build_messages(
@@ -233,8 +265,16 @@ def _smart_conversational_fallback(question: str, context_text: str, role: str) 
 
 def answer_question(question: str, user) -> tuple[str, ChatHistory]:
     role = getattr(user, 'role', 'receptionist') or 'receptionist'
-    retrieval = build_retrieval_context(question, role)
     conversation_history = _recent_conversation(user)
+    retrieval_query = _conversation_aware_retrieval_query(question, conversation_history)
+    retrieval = build_retrieval_context(retrieval_query, role)
+    logger.info(
+        'Chatbot retrieval completed: role=%s intent=%s sources=%s follow_up=%s',
+        role,
+        retrieval.intent,
+        retrieval.source_count,
+        retrieval_query != question,
+    )
 
     providers = []
     groq_key = _groq_api_key()
