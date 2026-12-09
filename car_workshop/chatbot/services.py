@@ -4,6 +4,7 @@ import json
 import logging
 import os
 import re
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from django.conf import settings
@@ -151,8 +152,22 @@ def _post_chat_completion(
         headers=headers,
         method='POST',
     )
-    with urlopen(request, timeout=45) as response:
-        data = json.loads(response.read().decode('utf-8'))
+    try:
+        with urlopen(request, timeout=45) as response:
+            data = json.loads(response.read().decode('utf-8'))
+    except HTTPError as exc:
+        # Capture the provider's reason (for example invalid key or model access)
+        # without ever logging the Authorization header or API key.
+        try:
+            error_body = exc.read().decode('utf-8', errors='replace')
+            parsed_error = json.loads(error_body)
+            error_detail = (parsed_error.get('error') or {}).get('message') or error_body
+        except (ValueError, AttributeError):
+            error_detail = 'Provider returned an unreadable error response.'
+        error_detail = str(error_detail).replace(api_key, '[REDACTED]')[:1000]
+        raise RuntimeError(
+            f'AI provider rejected the request (HTTP {exc.code}): {error_detail}'
+        ) from exc
 
     choices = data.get('choices') or []
     if not choices:
