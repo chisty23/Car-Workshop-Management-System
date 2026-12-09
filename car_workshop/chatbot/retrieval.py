@@ -76,10 +76,13 @@ def detect_intents(question: str) -> list[str]:
             'tyre',
             'oil',
             'battery',
+            'filter', 'filters', 'coolant', 'spark plug', 'alternator', 'radiator',
+            'clutch', 'wiper', 'headlight', 'fuel pump', 'cabin', 'air conditioning',
+            'engine component', 'spare component', 'brake fluid', 'transmission fluid',
         ]
     ):
         intents.append('inventory')
-    if _contains_any_keyword(text, ['repair', 'repair history', 'job card', 'jobcard', 'car', 'vehicle', 'waiting', 'under repair', 'service history']):
+    if _contains_any_keyword(text, ['repair', 'repair history', 'job card', 'jobcard', 'car', 'vehicle', 'waiting', 'under repair', 'service history', 'symptom', 'diagnose', 'diagnosis', 'noise', 'vibration', 'leak', 'overheat', 'wont start', 'won’t start', 'warning light', 'check engine', 'misfire', 'breakdown']):
         intents.append('repairs')
     if _contains_any_keyword(text, ['summarize jc', 'summary of jc', 'job card summary', 'jc-']):
         intents.append('jobcard_summary')
