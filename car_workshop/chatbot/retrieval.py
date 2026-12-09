@@ -94,7 +94,7 @@ def detect_intents(question: str) -> list[str]:
         intents.append('estimates')
     if _contains_any_keyword(text, ['customer', 'owner']):
         intents.append('customers')
-    if _contains_any_keyword(text, ['mechanic', 'technician', 'assigned']):
+    if _contains_any_keyword(text, ['mechanic', 'mechanics', 'technician', 'technicians', 'staff', 'workforce', 'team members', 'assigned']):
         intents.append('mechanics')
     if _contains_any_keyword(text, ['invoice', 'bill', 'payment', 'paid', 'amount', 'total']):
         intents.append('billing')
