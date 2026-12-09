@@ -100,7 +100,7 @@ def detect_intents(question: str) -> list[str]:
         intents.append('billing')
     if _contains_any_keyword(text, ['service', 'services', 'maintenance']):
         intents.append('services')
-    if _contains_any_keyword(text, ['revenue', 'profit', 'trend', 'analytics', 'dashboard', 'performance', 'growth', 'productivity', 'stat', 'statistics', 'busiest', 'popular']):
+    if _contains_any_keyword(text, ['revenue', 'sale', 'sales', 'profit', 'turnover', 'trend', 'analytics', 'dashboard', 'performance', 'growth', 'productivity', 'stat', 'statistics', 'busiest', 'popular']):
         intents.append('analytics')
     if _contains_any_keyword(text, ['news', 'headline', 'recall', 'bulletin', 'tsb', 'technical service bulletin', 'ev', 'electric vehicle', 'maintenance tip']):
         intents.append('news')

@@ -431,11 +431,59 @@ def get_upcoming_service_reminders() -> list[dict[str, str]]:
     return reminders
 
 
+def _calendar_month_revenue_summary() -> str:
+    """Return paid-invoice revenue for this and the previous calendar month."""
+    today = dj_timezone.localdate()
+    current_start = today.replace(day=1)
+    if current_start.month == 12:
+        next_start = current_start.replace(year=current_start.year + 1, month=1)
+    else:
+        next_start = current_start.replace(month=current_start.month + 1)
+    if current_start.month == 1:
+        previous_start = current_start.replace(year=current_start.year - 1, month=12)
+    else:
+        previous_start = current_start.replace(month=current_start.month - 1)
+
+    current_paid = Invoice.objects.filter(
+        status=Invoice.STATUS_PAID,
+        paid_at__date__gte=current_start,
+        paid_at__date__lt=next_start,
+    )
+    previous_paid = Invoice.objects.filter(
+        status=Invoice.STATUS_PAID,
+        paid_at__date__gte=previous_start,
+        paid_at__date__lt=current_start,
+    )
+    current_total = current_paid.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+    previous_total = previous_paid.aggregate(total=Sum('total_amount'))['total'] or Decimal('0')
+    current_count = current_paid.count()
+    previous_count = previous_paid.count()
+
+    if previous_total > 0:
+        change = ((current_total - previous_total) / previous_total) * Decimal('100')
+        comparison = f'{change:+.1f}% compared with the previous calendar month'
+    elif current_total > 0:
+        comparison = 'no previous-month paid revenue is available for comparison'
+    else:
+        comparison = 'no previous-month paid revenue is available for comparison'
+
+    return '\n'.join([
+        f'Current calendar month ({current_start:%B %Y}) paid revenue: {current_total}',
+        f'Paid invoices this month: {current_count}',
+        f'Previous calendar month ({previous_start:%B %Y}) paid revenue: {previous_total}',
+        f'Paid invoices previous month: {previous_count}',
+        f'Month-over-month paid revenue change: {comparison}',
+        'Revenue here counts invoices marked paid by their payment date; unpaid and partially paid invoices are excluded.',
+    ])
+
+
 def build_analytics_context(role: str = 'admin') -> str:
     dashboard = build_dashboard_context(role)
     metrics = dashboard['metrics']
     lines = [
-        f"Revenue: {metrics['revenue']}",
+        _calendar_month_revenue_summary(),
+        '',
+        f"All-time paid revenue: {metrics['revenue']}",
         f"Estimated gross profit: {metrics['gross_profit']}",
         f"Completed jobs: {metrics['completed_jobs']}",
         f"Active jobs: {metrics['active_jobs']}",
