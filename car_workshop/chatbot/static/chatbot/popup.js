@@ -9,6 +9,7 @@
     const send = widget.querySelector('[data-workshop-chat-send]');
     const csrf = form.querySelector('[name="csrfmiddlewaretoken"]')?.value || '';
     let busy = false;
+    let historyLoaded = false;
 
     function scrollDown() {
         messages.scrollTop = messages.scrollHeight;
@@ -29,10 +30,30 @@
         return item;
     }
 
+    async function loadHistory() {
+        if (historyLoaded || !window.workshopChatHistoryUrl) return;
+        historyLoaded = true;
+        try {
+            const response = await fetch(window.workshopChatHistoryUrl, { credentials: 'same-origin' });
+            if (!response.ok) return;
+            const payload = await response.json();
+            const history = payload.history || [];
+            if (!history.length) return;
+            messages.querySelector('.workshop-chat-welcome')?.remove();
+            history.forEach((turn) => {
+                if (turn.question) addMessage('user', turn.question);
+                if (turn.answer) addMessage('assistant', turn.answer);
+            });
+        } catch (_) {
+            // Chat remains usable even if previous history cannot be loaded.
+        }
+    }
+
     function openPanel() {
         panel.classList.add('is-open');
         panel.setAttribute('aria-hidden', 'false');
         widget.querySelector('.workshop-chat-launcher')?.setAttribute('aria-expanded', 'true');
+        loadHistory();
         window.setTimeout(() => input.focus(), 100);
     }
 
