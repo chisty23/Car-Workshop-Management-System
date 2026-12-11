@@ -42,6 +42,25 @@ def chatbot_page(request):
     )
 
 
+
+@login_required
+@role_required(ALLOWED_ROLES)
+def chatbot_history(request):
+    if request.method != 'GET':
+        return JsonResponse({'error': 'Method not allowed.'}, status=405)
+
+    records = ChatHistory.objects.filter(user=request.user).order_by('-created_at')[:20]
+    history = [
+        {
+            'question': item.message,
+            'answer': item.response,
+            'created_at': item.created_at.isoformat(),
+        }
+        for item in reversed(list(records))
+    ]
+    return JsonResponse({'history': history})
+
+
 @login_required
 @role_required(ALLOWED_ROLES)
 def chatbot_ask(request):
