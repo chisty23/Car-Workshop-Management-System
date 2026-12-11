@@ -5,10 +5,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#07111e">
-    <title>{% block title %}Car Workshop{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}Car Workshop Management System — a full-stack workshop operations platform.{% endblock %}">
+    <title>{% block title %}Northline Auto Care{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Northline Auto Care Management System — a full-stack workshop operations platform.{% endblock %}">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="{% block og_title %}Car Workshop Management System{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}Northline Auto Care Management System{% endblock %}">
     <meta property="og:description" content="{% block og_description %}Explore a live Django workshop management platform with role-based demos and an AI assistant.{% endblock %}">
     <meta property="og:url" content="https://car-workshop-system-rkhx.onrender.com/">
     <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
@@ -40,8 +40,8 @@
         </button>
         {% endif %}
         <a class="d-flex align-items-center gap-2 text-decoration-none" href="{% url 'accounts:home' %}">
-            <span class="brand-mark">CW</span>
-            <span class="brand-name fw-bold text-white">Car Workshop</span>
+            <span class="brand-mark">NA</span>
+            <span class="brand-name fw-bold text-white">Northline Auto Care</span>
         </a>
 
         <div class="ms-auto d-flex align-items-center gap-2">
@@ -97,6 +97,7 @@
 
             {# Navigation links #}
             <nav class="d-grid gap-1 p-2 flex-grow-1">
+                <a class="sidebar-link" href="{% url 'chatbot:chat' %}"><i class="bi bi-robot"></i> AI Assistant</a>
                 {% if user.role == 'customer' %}
                     <div class="sidebar-section-label mt-2 mb-1">Customer Garage</div>
                     <a class="sidebar-link" href="{% url 'accounts:customer_dashboard' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
@@ -112,7 +113,6 @@
                     <a class="sidebar-link" href="{% url 'jobcards:dashboard' %}"><i class="bi bi-clipboard-data"></i> My Work Orders</a>
                     <a class="sidebar-link" href="{% url 'jobcards:inspection-list' %}"><i class="bi bi-clipboard2-pulse"></i> Inspections Queue</a>
                     <a class="sidebar-link" href="{% url 'inventory:mechanic-parts' %}"><i class="bi bi-box-seam"></i> Parts Catalog</a>
-                    <a class="sidebar-link" href="{% url 'chatbot:chat' %}"><i class="bi bi-robot"></i> AI Assistant</a>
                 {% elif user.role == 'receptionist' %}
                     <div class="sidebar-section-label mt-2 mb-1">Reception Desk</div>
                     <a class="sidebar-link" href="{% url 'accounts:receptionist_dashboard' %}"><i class="bi bi-headset"></i> Intake Console</a>
@@ -133,7 +133,6 @@
                     <a class="sidebar-link" href="{% url 'billing:dashboard' %}"><i class="bi bi-receipt"></i> Billing</a>
                     <a class="sidebar-link" href="{% url 'reports:dashboard' %}"><i class="bi bi-graph-up-arrow"></i> Reports</a>
                     <a class="sidebar-link" href="{% url 'reports:reminders_center' %}"><i class="bi bi-bell"></i> Service Reminders</a>
-                    <a class="sidebar-link" href="{% url 'chatbot:chat' %}"><i class="bi bi-robot"></i> AI Insights</a>
                 {% else %} {# Admin #}
                     <div class="sidebar-section-label mt-2 mb-1">Executive Control</div>
                     <a class="sidebar-link" href="{% url 'accounts:admin_dashboard' %}"><i class="bi bi-shield-check text-warning"></i> Control Center</a>
@@ -147,13 +146,12 @@
                     <a class="sidebar-link" href="{% url 'billing:dashboard' %}"><i class="bi bi-receipt"></i> Billing Ledger</a>
                     <a class="sidebar-link" href="{% url 'reports:dashboard' %}"><i class="bi bi-graph-up-arrow"></i> Reports & Analytics</a>
                     <a class="sidebar-link" href="{% url 'reports:reminders_center' %}"><i class="bi bi-bell"></i> Service Reminders</a>
-                    <a class="sidebar-link" href="{% url 'chatbot:chat' %}"><i class="bi bi-robot"></i> AI Engine</a>
                 {% endif %}
             </nav>
 
             {# Sidebar footer #}
             <div class="px-3 py-2 border-top small sidebar-muted" style="border-color: var(--app-border) !important; font-size:0.7rem;">
-                <i class="bi bi-gear me-1"></i> Workshop v2.0
+                <i class="bi bi-gear me-1"></i> Northline Auto Care · v2.0
             </div>
         </aside>
         {% endif %}
